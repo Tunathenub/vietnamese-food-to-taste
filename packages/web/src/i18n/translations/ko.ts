@@ -101,6 +101,10 @@ export const ko: TranslationDictionary = {
         name: '일본식 담백함 (Japanese Delicate)',
         description: '자연스러운 육수 본연의 깔끔함과 최소한의 자극, 부드러운 풍미.',
       },
+      FR_BALANCED: {
+        name: '프랑스식 밸런스 (French Balanced)',
+        description: '순한 매운맛, 은은한 새콤달콤함, 적당한 피시소스와 향긋한 허브의 조화.',
+      },
     },
   },
   dish: {

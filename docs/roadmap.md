@@ -62,6 +62,7 @@
 - [x] DB-first + fallback-safe hardening across dishes, taste profiles, orders (`GET /api/orders/:orderNumber`, id/slug resolution, 4xx error preservation), and Prisma-backed Taste Analytics
 - [x] Backend RBAC middleware (`requireAuth` / `requireRole('STAFF', 'ADMIN')`) protecting `/api/staff/*`, `/api/analytics/*`, `/api/events/orders`, and `/api/ai/kitchen-briefing`
 - [x] Synced 1-click demo login accounts (`customer@demo.com`, `staff@demo.com`), public signup `CUSTOMER`-only role hardening, `.env` auto-loader, and production `JWT_SECRET`/`PHONE_SECRET` guards
-- [ ] Expand dataset from 3 MVP dishes to all 8 documented dishes with full allergen & dietary tags
-- [ ] Configure real ESLint rules across packages (currently placeholder `echo lint`)
-- [ ] Integrate live online payment gateway beyond COD / placeholder methods
+- [x] Expand dataset from 3 MVP dishes to all 8 documented dishes (`pho-bo`, `bun-bo-hue`, `bun-cha`, `banh-mi`, `com-tam`, `goi-cuon`, `banh-xeo`, `pho-chay`) with full allergen & dietary tags, 5th profile (`FR_BALANCED`), and local image auto-resolution (`packages/web/public/images/dishes/`)
+- [x] Configure real ESLint v10 rules across `@vft/shared`, `@vft/api`, and `@vft/web`
+- [x] Online sandbox payment flow (`MOCK_PAYMENT` VietQR preview UI, auto-`PAID` status, and `POST /api/orders/:orderNumber/pay`)
+- [ ] Integrate real third-party payment gateway (VNPay / MoMo / Stripe) for production transactions

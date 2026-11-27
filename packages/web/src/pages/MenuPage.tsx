@@ -4,6 +4,14 @@ import { useTasteStore } from '../stores/taste-store';
 import { useCartStore } from '../stores/cart-store';
 import { useTranslation, getLocalizedDish } from '../i18n';
 import { api } from '../lib/api-client';
+import {
+  DISH_FALLBACK_IMAGES,
+  DishBadgeInput,
+  formatAllergenBadges,
+  formatDietaryBadges,
+  getLocalDishImage,
+  handleDishImageError,
+} from '../lib/dish-helpers';
 
 interface DishItem {
   id: string;
@@ -15,6 +23,8 @@ interface DishItem {
   basePrice: number;
   preparationTimeMinutes: number;
   isVegetarianFriendly?: boolean;
+  allergens?: DishBadgeInput[];
+  dietaryTags?: DishBadgeInput[];
 }
 
 const FALLBACK_DISHES: DishItem[] = [
@@ -23,33 +33,104 @@ const FALLBACK_DISHES: DishItem[] = [
     slug: 'pho-bo',
     name: 'Phở Bò Hà Nội',
     shortDescription: 'Bánh phở mềm cùng nước dùng hầm xương bò 12 tiếng thơm thảo mộc quế hồi.',
-    imageUrl: 'https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?w=600',
+    imageUrl: getLocalDishImage('pho-bo'),
     category: 'NOODLE_SOUP',
     basePrice: 65000,
     preparationTimeMinutes: 15,
     isVegetarianFriendly: true,
+    allergens: ['FISH', 'SOY'],
+    dietaryTags: ['DAIRY_FREE'],
+  },
+  {
+    id: 'bun-bo-hue-id',
+    slug: 'bun-bo-hue',
+    name: 'Bún Bò Huế Cố Đô',
+    shortDescription: 'Sợi bún to đậm đà trong nước dùng cay nồng hương sả, mắm ruốc và thịt bò bắp hoa.',
+    imageUrl: getLocalDishImage('bun-bo-hue'),
+    category: 'NOODLE_SOUP',
+    basePrice: 70000,
+    preparationTimeMinutes: 18,
+    isVegetarianFriendly: false,
+    allergens: ['FISH', 'SHELLFISH'],
+    dietaryTags: ['DAIRY_FREE'],
   },
   {
     id: 'bun-cha-id',
     slug: 'bun-cha',
     name: 'Bún Chả Hà Nội',
     shortDescription: 'Thịt heo nướng than hoa thơm lừng ăn kèm bún tươi và nước chấm chua ngọt.',
-    imageUrl: 'https://images.unsplash.com/photo-1594041680534-e8c8cdebd659?w=600',
+    imageUrl: getLocalDishImage('bun-cha'),
     category: 'NOODLE',
     basePrice: 60000,
     preparationTimeMinutes: 12,
     isVegetarianFriendly: true,
+    allergens: ['FISH'],
+    dietaryTags: ['DAIRY_FREE'],
   },
   {
     id: 'banh-mi-id',
     slug: 'banh-mi',
     name: 'Bánh Mì Kẹp Đặc Biệt',
     shortDescription: 'Vỏ bánh giòn rụm kẹp pate béo ngậy, thịt xá xíu, đồ chua giòn và sốt ớt thơm.',
-    imageUrl: 'https://images.unsplash.com/photo-1626804475297-41608ea09aeb?w=600',
+    imageUrl: getLocalDishImage('banh-mi'),
     category: 'SANDWICH',
     basePrice: 35000,
     preparationTimeMinutes: 5,
     isVegetarianFriendly: true,
+    allergens: ['GLUTEN', 'EGG', 'SOY'],
+    dietaryTags: ['DAIRY_FREE'],
+  },
+  {
+    id: 'com-tam-id',
+    slug: 'com-tam',
+    name: 'Cơm Tấm Sườn Bì Chả',
+    shortDescription: 'Hạt gạo tấm dẻo thơm ăn cùng sườn cốt lết nướng mật ong, bì sợi và chả trứng hấp.',
+    imageUrl: getLocalDishImage('com-tam'),
+    category: 'RICE',
+    basePrice: 70000,
+    preparationTimeMinutes: 20,
+    isVegetarianFriendly: false,
+    allergens: ['FISH', 'EGG', 'SOY'],
+    dietaryTags: ['DAIRY_FREE'],
+  },
+  {
+    id: 'goi-cuon-id',
+    slug: 'goi-cuon',
+    name: 'Gỏi Cuốn Tôm Thịt',
+    shortDescription: 'Bánh tráng dẻo cuốn tôm tươi, thịt ba chỉ, bún và rau thơm, chấm sốt tương đậu phộng.',
+    imageUrl: getLocalDishImage('goi-cuon'),
+    category: 'APPETIZER',
+    basePrice: 50000,
+    preparationTimeMinutes: 12,
+    isVegetarianFriendly: true,
+    allergens: ['PEANUT', 'SHELLFISH', 'SOY'],
+    dietaryTags: ['GLUTEN_FREE_OPTION', 'DAIRY_FREE'],
+  },
+  {
+    id: 'banh-xeo-id',
+    slug: 'banh-xeo',
+    name: 'Bánh Xèo Giòn Rụm',
+    shortDescription: 'Vỏ bánh nghệ giòn tan nhân tôm thịt giá đỗ, cuốn rau sống chấm nước mắm chua ngọt.',
+    imageUrl: getLocalDishImage('banh-xeo'),
+    category: 'APPETIZER',
+    basePrice: 65000,
+    preparationTimeMinutes: 22,
+    isVegetarianFriendly: true,
+    allergens: ['SHELLFISH', 'FISH'],
+    dietaryTags: ['GLUTEN_FREE_OPTION', 'DAIRY_FREE'],
+  },
+  {
+    id: 'pho-chay-id',
+    slug: 'pho-chay',
+    name: 'Phở Chay Thanh Đạm',
+    shortDescription: 'Nước dùng rau củ nấm hương ninh ngọt tự nhiên, bánh phở mềm cùng đậu hũ chiên và nấm tươi.',
+    imageUrl: getLocalDishImage('pho-chay'),
+    category: 'NOODLE_SOUP',
+    basePrice: 60000,
+    preparationTimeMinutes: 15,
+    isVegetarianFriendly: true,
+    allergens: ['SOY'],
+    dietaryTags: ['VEGETARIAN', 'VEGAN_OPTION', 'DAIRY_FREE'],
   },
 ];
 
@@ -129,7 +210,12 @@ export function MenuPage() {
     ) {
       return false;
     }
-    if (vegetarianOnly && !d.isVegetarianFriendly) return false;
+    if (vegetarianOnly) {
+      const hasVegTag = formatDietaryBadges(d.dietaryTags, d.isVegetarianFriendly).some(
+        (b) => b.code === 'VEGETARIAN' || b.code === 'VEGAN_OPTION'
+      );
+      if (!hasVegTag) return false;
+    }
 
     if (priceRange === 'UNDER_50K' && d.basePrice >= 50000) return false;
     if (priceRange === '50K_70K' && (d.basePrice < 50000 || d.basePrice > 70000)) return false;
@@ -287,6 +373,10 @@ export function MenuPage() {
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredDishes.map((dish) => {
                 const loc = getLocalizedDish(dish.slug, dish.name, dish.shortDescription, language);
+                const dietaryBadges = formatDietaryBadges(dish.dietaryTags, dish.isVegetarianFriendly);
+                const allergenBadges = formatAllergenBadges(dish.allergens);
+                const imageSrc = dish.imageUrl || DISH_FALLBACK_IMAGES[dish.slug] || '';
+
                 return (
                   <div
                     key={dish.id}
@@ -295,8 +385,9 @@ export function MenuPage() {
                     <div>
                       <div className="relative h-48 overflow-hidden bg-gray-100">
                         <img
-                          src={dish.imageUrl}
+                          src={imageSrc}
                           alt={loc.name}
+                          onError={(e) => handleDishImageError(e, dish.slug)}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                           loading="lazy"
                         />
@@ -304,11 +395,14 @@ export function MenuPage() {
                           <span className="bg-black/70 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
                             ⏱️ {dish.preparationTimeMinutes} {t.common.minutes}
                           </span>
-                          {dish.isVegetarianFriendly && (
-                            <span className="bg-emerald-600/90 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
-                              🌱 {t.dish.filters.vegetarianOnly.split('/')[0]}
+                          {dietaryBadges.slice(0, 2).map((badge) => (
+                            <span
+                              key={badge.code}
+                              className="bg-emerald-600/90 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded-full"
+                            >
+                              {badge.icon} {badge.label}
                             </span>
-                          )}
+                          ))}
                         </div>
                       </div>
 
@@ -321,6 +415,26 @@ export function MenuPage() {
                         <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed">
                           {loc.shortDescription}
                         </p>
+                        {(allergenBadges.length > 0 || dietaryBadges.length > 2) && (
+                          <div className="mt-3 flex flex-wrap gap-1.5">
+                            {dietaryBadges.slice(2).map((badge) => (
+                              <span
+                                key={badge.code}
+                                className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-semibold text-emerald-800"
+                              >
+                                {badge.icon} {badge.label}
+                              </span>
+                            ))}
+                            {allergenBadges.map((allergen) => (
+                              <span
+                                key={allergen.code}
+                                className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2 py-0.5 text-[10px] font-semibold text-amber-800"
+                              >
+                                ⚠️ {allergen.label}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </div>
 

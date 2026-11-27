@@ -122,9 +122,14 @@ User's request: "${promptText}"
 Target language: "${lang}"
 
 Available dishes:
-1. "pho-bo" - "Phở Bò Hà Nội", basePrice: 65000 (beef noodle soup, ingredients: ing-beef, ing-chili, ing-basil; sub: sub-pho-tofu)
-2. "bun-cha" - "Bún Chả Hà Nội", basePrice: 60000 (grilled pork noodles, ingredients: ing-pork, ing-chili; sub: sub-bc-tofu)
-3. "banh-mi" - "Bánh Mì Kẹp Đặc Biệt", basePrice: 35000 (Vietnamese baguette, ingredients: ing-pork-belly, ing-cilantro; sub: sub-bm-tofu)
+1. "pho-bo" - "Phở Bò Hà Nội", basePrice: 65000 (beef noodle soup, ingredients: ing-beef, ing-chili, ing-basil; sub: sub-pho-tofu, sub-pho-mushroom)
+2. "bun-bo-hue" - "Bún Bò Huế Cố Đô", basePrice: 70000 (spicy lemongrass beef noodle soup, ingredients: ing-beef, ing-pork-sausage, ing-chili-oil; sub: sub-bbh-tofu)
+3. "bun-cha" - "Bún Chả Hà Nội", basePrice: 60000 (charcoal grilled pork noodles, ingredients: ing-pork, ing-chili, ing-fresh-herbs; sub: sub-bc-tofu, sub-bc-soy)
+4. "banh-mi" - "Bánh Mì Kẹp Đặc Biệt", basePrice: 35000 (Vietnamese baguette, ingredients: ing-pork-belly, ing-cilantro, ing-mayonnaise; sub: sub-bm-tofu, sub-bm-chicken)
+5. "com-tam" - "Cơm Tấm Sườn Bì Chả", basePrice: 70000 (broken rice with grilled pork chop, ingredients: ing-pork-chop, ing-scallion-oil, ing-fried-egg; sub: sub-ct-chicken, sub-ct-tofu)
+6. "goi-cuon" - "Gỏi Cuốn Tôm Thịt", basePrice: 50000 (fresh spring rolls with peanut sauce, ingredients: ing-shrimp, ing-peanut-sauce, ing-mint; sub: sub-gc-tofu, sub-gc-chicken, sub-gc-soy)
+7. "banh-xeo" - "Bánh Xèo Giòn Rụm", basePrice: 65000 (crispy turmeric rice pancake, ingredients: ing-shrimp, ing-bean-sprouts, ing-fresh-herbs; sub: sub-bx-tofu, sub-bx-soy)
+8. "pho-chay" - "Phở Chay Thanh Đạm", basePrice: 60000 (100% vegetarian/vegan mushroom & tofu pho, ingredients: ing-tofu, ing-mushrooms, ing-chili; sub: sub-pc-mushroom)
 
 Taste attributes (values 0-5):
 - spice_level (0 = no spicy, 5 = very spicy)
@@ -132,12 +137,13 @@ Taste attributes (values 0-5):
 - sourness (0 = not sour, 5 = very sour)
 - fish_sauce_intensity (0 = no fish sauce, 5 = intense)
 - herb_intensity (0 = no herbs/cilantro, 5 = extra herbs)
+- oil_richness (0 = light/low oil, 5 = rich/crispy)
 
 Return a JSON object with this exact shape:
 {
   "reply": "Warm conversational explanation in ${lang}",
   "recommendedDish": {
-    "dishSlug": "pho-bo" | "bun-cha" | "banh-mi",
+    "dishSlug": "pho-bo" | "bun-bo-hue" | "bun-cha" | "banh-mi" | "com-tam" | "goi-cuon" | "banh-xeo" | "pho-chay",
     "dishName": string,
     "basePrice": number,
     "reason": string
@@ -166,7 +172,7 @@ Return ONLY valid JSON.`;
   // ── Smart Fallback Engine ──
   const pLower = promptText.toLowerCase();
 
-  // Detect Dish preference
+  // Detect Dish preference across all 8 dishes
   let dishSlug = 'pho-bo';
   let dishName = 'Phở Bò Hà Nội';
   let basePrice = 65000;
@@ -174,20 +180,109 @@ Return ONLY valid JSON.`;
     ? 'Hanoi Beef Pho is the pinnacle of Vietnamese noodle art, ideal for custom spice and aromatic balance.'
     : 'Phở Bò Hà Nội là quốc hồn quốc túy ẩm thực Việt, sở hữu nước dùng thảo mộc dễ dàng tùy biến vị giác.';
 
-  if (pLower.includes('bánh mì') || pLower.includes('banh mi') || pLower.includes('bánh mỳ') || pLower.includes('sandwich') || pLower.includes('bread')) {
-    dishSlug = 'banh-mi';
-    dishName = 'Bánh Mì Kẹp Đặc Biệt';
-    basePrice = 35000;
+  const wantsVegetarianOnly =
+    pLower.includes('phở chay') ||
+    pLower.includes('pho chay') ||
+    pLower.includes('vegetarian pho') ||
+    pLower.includes('vegan pho') ||
+    pLower.includes('thuần chay');
+
+  if (
+    pLower.includes('bún bò huế') ||
+    pLower.includes('bun bo hue') ||
+    pLower.includes('bún bò') ||
+    pLower.includes('bun bo') ||
+    pLower.includes('huế') ||
+    pLower.includes('lemongrass beef')
+  ) {
+    dishSlug = 'bun-bo-hue';
+    dishName = 'Bún Bò Huế Cố Đô';
+    basePrice = 70000;
     reason = isEn
-      ? 'Iconic crisp Vietnamese baguette with rich pâté and customizable seasonings.'
-      : 'Bánh Mì giòn rụm với pate béo ngậy và rau dưa ngâm giòn, chuẩn vị đường phố.';
-  } else if (pLower.includes('bún chả') || pLower.includes('bun cha') || pLower.includes('thịt nướng') || pLower.includes('bbq') || pLower.includes('chả quạt')) {
+      ? 'Hue Spicy Beef Noodle Soup features aromatic lemongrass broth and customizable chili oil richness.'
+      : 'Bún Bò Huế Cố Đô nổi bật với nước dùng hương sả nồng nàn và sa tế ớt chưng đậm vị miền Trung.';
+  } else if (
+    pLower.includes('bún chả') ||
+    pLower.includes('bun cha') ||
+    pLower.includes('thịt nướng') ||
+    pLower.includes('bbq') ||
+    pLower.includes('chả quạt')
+  ) {
     dishSlug = 'bun-cha';
     dishName = 'Bún Chả Hà Nội';
     basePrice = 60000;
     reason = isEn
       ? 'Hanoi Charcoal-Grilled Pork Noodles with sweet-tangy dipping broth and fresh local herbs.'
       : 'Bún Chả than hoa thơm lừng với nước chấm chua ngọt hài hòa tinh tế đất Tràng An.';
+  } else if (
+    pLower.includes('bánh xèo') ||
+    pLower.includes('banh xeo') ||
+    pLower.includes('pancake') ||
+    pLower.includes('crispy crepe') ||
+    pLower.includes('turmeric')
+  ) {
+    dishSlug = 'banh-xeo';
+    dishName = 'Bánh Xèo Giòn Rụm';
+    basePrice = 65000;
+    reason = isEn
+      ? 'Crispy turmeric rice-flour pancake wrapped in fresh mustard greens and aromatic herbs.'
+      : 'Bánh Xèo vỏ giòn rụm vàng ươm hương nghệ, cuốn rau rừng tươi mát và nước chấm chua ngọt.';
+  } else if (
+    pLower.includes('bánh mì') ||
+    pLower.includes('banh mi') ||
+    pLower.includes('bánh mỳ') ||
+    pLower.includes('sandwich') ||
+    pLower.includes('baguette') ||
+    pLower.includes('bread')
+  ) {
+    dishSlug = 'banh-mi';
+    dishName = 'Bánh Mì Kẹp Đặc Biệt';
+    basePrice = 35000;
+    reason = isEn
+      ? 'Iconic crisp Vietnamese baguette with rich pâté and customizable seasonings.'
+      : 'Bánh Mì giòn rụm với pate béo ngậy và rau dưa ngâm giòn, chuẩn vị đường phố.';
+  } else if (
+    pLower.includes('cơm tấm') ||
+    pLower.includes('com tam') ||
+    pLower.includes('cơm sườn') ||
+    pLower.includes('broken rice') ||
+    pLower.includes('pork chop') ||
+    pLower.includes('rice')
+  ) {
+    dishSlug = 'com-tam';
+    dishName = 'Cơm Tấm Sườn Bì Chả';
+    basePrice = 70000;
+    reason = isEn
+      ? 'Saigon broken rice topped with honey-glazed grilled pork chop, scallion oil, and sweet fish sauce.'
+      : 'Cơm Tấm sườn cốt lết nướng mật ong thơm lừng cùng mỡ hành và nước mắm kẹo đặc trưng Sài Gòn.';
+  } else if (
+    pLower.includes('gỏi cuốn') ||
+    pLower.includes('goi cuon') ||
+    pLower.includes('spring roll') ||
+    pLower.includes('fresh roll') ||
+    pLower.includes('summer roll') ||
+    pLower.includes('rice paper') ||
+    pLower.includes('cuốn')
+  ) {
+    dishSlug = 'goi-cuon';
+    dishName = 'Gỏi Cuốn Tôm Thịt';
+    basePrice = 50000;
+    reason = isEn
+      ? 'Light, refreshing rice paper rolls packed with herbs, vermicelli, and customizable dipping sauce.'
+      : 'Gỏi Cuốn thanh mát với bánh tráng dẻo, rau thơm tươi và sốt chấm tùy chỉnh thanh nhẹ.';
+  } else if (
+    wantsVegetarianOnly ||
+    ((pLower.includes('chay') || pLower.includes('vegan') || pLower.includes('vegetarian')) &&
+      !pLower.includes('phở bò') &&
+      !pLower.includes('pho bo') &&
+      !pLower.includes('beef'))
+  ) {
+    dishSlug = 'pho-chay';
+    dishName = 'Phở Chay Thanh Đạm';
+    basePrice = 60000;
+    reason = isEn
+      ? '100% plant-based vegetable & mushroom broth simmered with star anise, crispy tofu, and fresh herbs.'
+      : 'Phở Chay thuần thực vật với nước dùng rau củ nấm hương thanh ngọt tự nhiên và đậu phụ giòn.';
   }
 
   // Taste values defaults
@@ -255,9 +350,31 @@ Return ONLY valid JSON.`;
     pLower.includes('không ăn thịt')
   ) {
     if (dishSlug === 'pho-bo') substitutionIds.push('sub-pho-tofu');
+    else if (dishSlug === 'bun-bo-hue') substitutionIds.push('sub-bbh-tofu');
     else if (dishSlug === 'bun-cha') substitutionIds.push('sub-bc-tofu');
     else if (dishSlug === 'banh-mi') substitutionIds.push('sub-bm-tofu');
-    notesList.push(isEn ? '100% plant-based tofu substitution' : 'Đổi thịt thành đậu phụ chiên giòn (Ăn chay)');
+    else if (dishSlug === 'com-tam') substitutionIds.push('sub-ct-tofu');
+    else if (dishSlug === 'goi-cuon') substitutionIds.push('sub-gc-tofu');
+    else if (dishSlug === 'banh-xeo') substitutionIds.push('sub-bx-tofu');
+
+    notesList.push(
+      dishSlug === 'pho-chay'
+        ? isEn
+          ? 'Naturally 100% plant-based vegetable & mushroom broth'
+          : 'Món thuần chay 100% với nước dùng nấm và rau củ'
+        : isEn
+          ? '100% plant-based tofu substitution'
+          : 'Đổi thịt thành đậu phụ chiên giòn (Ăn chay)'
+    );
+  }
+
+  // Peanut allergy / Shellfish allergy guard
+  if (pLower.includes('no peanut') || pLower.includes('dị ứng đậu phộng') || pLower.includes('không đậu phộng')) {
+    if (dishSlug === 'goi-cuon') {
+      substitutionIds.push('sub-gc-soy');
+      ingredientQuantities['ing-peanut-sauce'] = 0;
+    }
+    notesList.push(isEn ? 'Strictly peanut-free sauce substitution' : 'Đổi sang nước tương thảo mộc, không đậu phộng');
   }
 
   // Keto / Low carb / Sweetness
@@ -278,12 +395,9 @@ Return ONLY valid JSON.`;
     : (isEn ? 'Customized via AI Taste Concierge' : 'Tùy biến khẩu vị qua Taste Concierge AI');
 
   // Conversational reply
-  let reply = '';
-  if (isEn) {
-    reply = `Hello! Based on your request "${promptText || 'personalized dining'}", I recommend our signature **${dishName}**. We have carefully configured the taste profile to match your preferences${notesList.length ? ` (${notesList.join(', ')})` : ''}. Enjoy an authentic culinary experience with total peace of mind!`;
-  } else {
-    reply = `Chào bạn! Dựa trên yêu cầu "${promptText || 'khẩu vị cá nhân'}" của bạn, Taste Concierge gợi ý món **${dishName}**. Đội ngũ bếp đã cá nhân hóa khẩu vị cho bạn${notesList.length ? ` (${notesList.join(', ')})` : ''} để vừa giữ được hương vị tinh hoa Hà Nội vừa phù hợp hoàn hảo với bạn!`;
-  }
+  const reply = isEn
+    ? `Hello! Based on your request "${promptText || 'personalized dining'}", I recommend our signature **${dishName}**. We have carefully configured the taste profile to match your preferences${notesList.length ? ` (${notesList.join(', ')})` : ''}. Enjoy an authentic culinary experience with total peace of mind!`
+    : `Chào bạn! Dựa trên yêu cầu "${promptText || 'khẩu vị cá nhân'}" của bạn, Taste Concierge gợi ý món **${dishName}**. Đội ngũ bếp đã cá nhân hóa khẩu vị cho bạn${notesList.length ? ` (${notesList.join(', ')})` : ''} để vừa giữ được hương vị tinh hoa Hà Nội vừa phù hợp hoàn hảo với bạn!`;
 
   return {
     reply,
@@ -390,6 +504,116 @@ Return ONLY valid JSON.`;
           '1. Cầm chắc bánh mì bằng hai tay, bóp nhẹ để vỏ bánh kêu rôm rốp và các tầng nhân hòa quyện.\n2. Cắn một miếng thật sâu để cảm nhận từ lớp vỏ giòn tan đến vị béo bùi của pate và vị chua ngọt thanh mát của dưa góp.\n3. Thưởng thức kèm một ly cà phê sữa đá đậm đà để trọn vẹn phong vị phố phường.',
         localTip:
           'Hãy yêu cầu nướng lại vỏ bánh thật nóng giòn trước khi ăn. Một thìa tương ớt rim truyền thống sẽ tôn bật vị béo của pate mà không hề gây ngấy!',
+      };
+    }
+  } else if (dishSlug === 'bun-bo-hue') {
+    if (lang === 'en') {
+      story = {
+        title: 'The Royal & Fiery Heritage of Hue Imperial Cuisine',
+        originStory:
+          'Bún Bò Huế originated in the former imperial capital of Huế in central Vietnam, where royal court refinement met rustic village flavors. Unlike northern Phở’s delicate clarity, Bún Bò Huế celebrates bold contrasts: aromatic bruised lemongrass, fermented shrimp paste (mắm ruốc), and fiery annatto chili oil.\n\nSimmered slowly with beef shank and pork bones, the ruby-tinted broth coats thick, cylindrical rice noodles with deeply savory complexity. Each bowl arrives adorned with tender sliced beef, savory Hue-style sausage, and sweet rings of white onion.',
+        eatingEtiquette:
+          '1. Squeeze a wedge of fresh lime into the steaming broth to brighten the rich lemongrass aroma.\n2. Fold in shredded banana blossom, split water spinach stems, and fresh mint leaves so they gently wilt in the heat.\n3. Add roasted chili saté spoon by spoon to calibrate your ideal level of royal central Vietnamese heat.',
+        localTip:
+          'In Huế, locals serve Bún Bò in smaller bowls with extra shredded banana blossom (hoa chuối bào). Always stir from the bottom before tasting so the fragrant lemongrass and shrimp paste notes blend evenly!',
+      };
+    } else {
+      story = {
+        title: 'Hương Vị Cung Đình Nồng Nàn Cố Đô Huế',
+        originStory:
+          'Bún Bò Huế ra đời tại đất cố đô kinh kỳ, nơi giao thoa giữa nét cầu kỳ của ẩm thực cung đình nhà Nguyễn và sự phóng khoáng đậm đà của người dân miền Trung. Linh hồn của tô bún nằm ở nồi nước dùng ninh xương bò hòa quyện cùng sả cây đập dập, mắm ruốc Huế đặc trưng và dầu điều đỏ au quyến rũ.\n\nSợi bún to tròn mềm dai nâng niu từng lát thịt bò bắp hoa thái mỏng, chả cua, chả Huế thơm mùi tiêu đen và những vòng hành tây giòn ngọt. Đây là bản hòa ca mạnh mẽ của vị cay nồng, mặn mà và hương thảo mộc nhiệt đới.',
+        eatingEtiquette:
+          '1. Vắt nhẹ một lát chanh tươi để đánh thức hương sả và làm dịu độ đậm của mắm ruốc.\n2. Nhúng đĩa rau ghém gồm hoa chuối bào, rau muống chẻ và rau thơm vào bát nước dùng nóng hổi.\n3. Gia giảm từng thìa sa tế ớt chưng theo đúng ngưỡng cay yêu thích của bạn.',
+        localTip:
+          'Người Huế chính gốc luôn đảo nhẹ từ đáy tô trước khi húp thìa nước dùng đầu tiên để hương sả, mắm ruốc và sa tế hòa quyện đều đặn nhất!',
+      };
+    }
+  } else if (dishSlug === 'com-tam') {
+    if (lang === 'en') {
+      story = {
+        title: 'Saigon’s Beloved Broken Rice Tradition',
+        originStory:
+          'Cơm Tấm — literally “fractured rice” — began as the humble daily meal of Mekong Delta rice farmers who cooked the broken grains left over after milling. Over decades in bustling Saigon, those tender, nutty grains evolved into southern Vietnam’s most iconic comfort plate.\n\nA classic platter pairs steaming broken rice with a smoky charcoal-grilled pork chop marinated in honey, garlic, and lemongrass, shredded pork skin (bì), steamed egg meatloaf (chả trứng), bright green scallion oil, and caramelized sweet-savory fish sauce.',
+        eatingEtiquette:
+          '1. Spoon the thick, sweet-tangy prepared fish sauce (nước mắm kẹo) evenly over the grilled pork chop and rice.\n2. Mix a touch of emerald scallion oil into the broken rice grains for irresistible aroma.\n3. Alternate bites of smoky pork chop with crisp pickled daikon and cucumber to refresh the palate.',
+        localTip:
+          'Don’t miss mixing a warm runny fried egg yolk directly into the rice with a spoonful of sweet fish sauce — it is the ultimate Saigon street-food secret!',
+      };
+    } else {
+      story = {
+        title: 'Tinh Hoa Hạt Gạo Tấm Nồng Hậu Đất Sài Thành',
+        originStory:
+          'Cơm Tấm vốn khởi nguồn từ bữa cơm bình dị của người nông dân vùng đồng bằng sông Cửu Long sử dụng những hạt gạo bị vỡ khi xay xát. Khi theo chân người dân về đô thị Sài Gòn, món ăn dân dã ấy đã vươn mình thành biểu tượng ẩm thực đường phố được yêu thích bậc nhất phương Nam.\n\nĐĩa cơm tấm chuẩn vị là sự hội tụ hài hòa của hạt gạo tấm tơi mềm, miếng sườn cốt lết ướp mật ong sả tỏi nướng than hoa xém cạnh, bì thính thơm bùi, chả trứng hấp béo ngậy cùng lớp mỡ hành xanh mướt và chén nước mắm pha sánh kẹo.',
+        eatingEtiquette:
+          '1. Chan đều chén nước mắm chua ngọt sánh kẹo lên cả miếng sườn nướng và phần cơm tấm.\n2. Trộn nhẹ cơm với chút mỡ hành thơm béo để từng hạt cơm tơi bóng mượt.\n3. Ăn kèm dưa chuột và đồ chua cà rốt củ cải để cân bằng vị đậm đà của thịt nướng.',
+        localTip:
+          'Bí quyết của dân sành ăn Sài Gòn là gọi thêm một quả trứng ốp la lòng đào, rưới chút nước mắm ớt rồi dằm nhẹ hòa cùng cơm nóng và tóp mỡ giòn!',
+      };
+    }
+  } else if (dishSlug === 'goi-cuon') {
+    if (lang === 'en') {
+      story = {
+        title: 'Translucent Harmony: The Art of Fresh Spring Rolls',
+        originStory:
+          'Gỏi Cuốn embodies the Vietnamese culinary philosophy of tươi mát (freshness and balance). Unlike deep-fried rolls, each Gỏi Cuốn is hand-wrapped in delicate, un-fried rice paper (bánh tráng) so the vibrant colors of pink poached shrimp, fresh mint, garlic chives, and vermicelli shine through.\n\nServed at room temperature, it delivers a crisp, herbaceous contrast paired with rich hoisin-peanut dipping sauce (tương đậu phộng) or bright fish-sauce vinaigrette.',
+        eatingEtiquette:
+          '1. Pick up a roll with your fingers or chopsticks and dip it generously into the creamy peanut-hoisin sauce (or soy/fish sauce if nut-free).\n2. Bite cleanly through the supple rice paper to capture shrimp, herbs, and vermicelli together.\n3. Enjoy alongside a fresh herbal tea or iced jasmine tea for a light, energizing meal.',
+        localTip:
+          'If you have a peanut or shellfish allergy, ask for our herb soy dipping sauce or swap shrimp for crispy golden tofu — every roll is wrapped fresh to order!',
+      };
+    } else {
+      story = {
+        title: 'Nghệ Thuật Cuốn Thanh Mát Của Ẩm Thực Việt',
+        originStory:
+          'Gỏi Cuốn là hiện thân trọn vẹn cho triết lý âm dương cân bằng và sự tôn vinh nguyên liệu tươi sống của ẩm thực Việt Nam. Lớp bánh tráng gạo mỏng dẻo trong suốt ôm trọn sắc đỏ hồng của tôm sú luộc, thịt ba chỉ thái mỏng, sợi bún trắng ngần cùng những cọng hẹ và rau thơm xanh mướt.\n\nKhông qua dầu mỡ chiên rán, Gỏi Cuốn giữ nguyên độ giòn mát tự nhiên của rau củ và vị ngọt thanh của hải sản, tỏa sáng khi chấm cùng chén tương đậu phộng béo bùi rắc lạc rang giã dập.',
+        eatingEtiquette:
+          '1. Cầm nhẹ chiếc cuốn hoặc gắp bằng đũa, chấm ngập phần đầu cuốn vào chén sốt tương đậu phộng béo bùi (hoặc nước tương chay/nước mắm chua ngọt).\n2. Cắn gọn để cảm nhận đồng thời bánh tráng dẻo, tôm ngọt, bún mềm và mùi thơm bùng nổ của lá bạc hà.\n3. Thích hợp làm món khai vị thanh nhẹ hoặc bữa chính lành mạnh ít calo.',
+        localTip:
+          'Nếu bạn kiêng đậu phộng hoặc hải sản, hãy chọn đổi nhân đậu phụ giòn hoặc gà xé cùng nước tương thảo mộc — từng chiếc gỏi cuốn đều được cuốn mới ngay khi đặt!',
+      };
+    }
+  } else if (dishSlug === 'banh-xeo') {
+    if (lang === 'en') {
+      story = {
+        title: 'The Sizzling Golden Crepe of Southern & Central Vietnam',
+        originStory:
+          'Named after the joyful “xèo” sizzle heard when rice-flour batter hits a blazing-hot skillet, Bánh Xèo is Vietnamese celebration food at its crispiest. Turmeric gives the lacy edges their sunlit gold hue, while coconut milk lends subtle richness to the shatteringly crisp rice crust.\n\nFolded over plump shrimp, savory pork, and sweet bean sprouts, Bánh Xèo is traditionally torn into bite-sized pieces, wrapped inside broad mustard greens and rice paper with fragrant herbs, and dipped into tangy fish sauce.',
+        eatingEtiquette:
+          '1. Tear or cut a piece of the crispy turmeric pancake including both lacy edge and savory filling.\n2. Place it onto a broad mustard green leaf (cải bẹ xanh) or lettuce leaf with fresh herbs.\n3. Roll tightly like a parcel and dip into the sweet-tangy dipping sauce.',
+        localTip:
+          'Never eat Bánh Xèo with a fork alone — wrapping the hot crispy crepe inside cool, slightly peppery mustard greens is what creates its magical hot-cold, crunchy-fresh contrast!',
+      };
+    } else {
+      story = {
+        title: 'Âm Thanh Vui Tai Của Chiếc Bánh Xèo Vàng Ruộm',
+        originStory:
+          'Tên gọi Bánh Xèo bắt nguồn từ chính tiếng “xèo” giòn tan vui tai khi muôi bột gạo pha nước cốt dừa và tinh bột nghệ chạm vào lòng chảo gang nóng rực. Dưới bàn tay khéo léo của người đầu bếp, lớp vỏ bánh chín tới mỏng giòn ở viền, mềm thơm ở giữa, ôm trọn nhân tôm tươi, thịt ba chỉ và giá đỗ trắng mập.\n\nMón ăn mang đậm nét văn hóa quây quần miền Trung và Nam Bộ, nơi mọi người cùng nhau cuốn từng miếng bánh nóng hổi trong lớp cải xanh, xà lách và rau rừng tươi mát.',
+        eatingEtiquette:
+          '1. Xắn một miếng bánh xèo có cả phần rìa giòn rụm lẫn nhân tôm thịt và giá đỗ.\n2. Đặt lên lá cải bẹ xanh hoặc xà lách lớn, kẹp thêm rau thơm và diếp cá tùy thích.\n3. Cuộn tròn gọn gàng rồi chấm ngập vào bát nước mắm chua ngọt tỏi ớt.',
+        localTip:
+          'Bí quyết ăn Bánh Xèo chuẩn vị là dùng lá cải bẹ xanh hơi cay nhẹ để cuốn — vị tươi mát của cải sẽ cân bằng hoàn hảo độ giòn béo của vỏ bánh!',
+      };
+    }
+  } else if (dishSlug === 'pho-chay') {
+    if (lang === 'en') {
+      story = {
+        title: 'Zen Serenity in a Bowl: Vietnamese Plant-Based Pho',
+        originStory:
+          'Rooted in Vietnam’s centuries-old Buddhist vegetarian culinary heritage (ẩm thực chay), Phở Chay proves that extraordinary depth of flavor needs no meat at all. Instead of beef bones, the broth is patiently coaxed from sweet white daikon radish, charred onion, sugarcane, dried shiitake mushrooms, and roasted star anise and cinnamon.\n\nTopped with golden-seared tofu, meaty king oyster mushrooms, and garden-fresh herbs, Phở Chay delivers soothing warmth and crystalline umami purity.',
+        eatingEtiquette:
+          '1. Taste the crystal-clear vegetable and shiitake broth first to appreciate its natural sweet umami.\n2. Squeeze fresh lime and add sliced bird’s eye chili according to your preference.\n3. Pair tender rice noodles with seared tofu and king oyster mushrooms for rich plant-based texture.',
+        localTip:
+          'On the 1st and 15th days of the lunar month, millions of Vietnamese enjoy Phở Chay for inner calm and lightness. You can also omit scallions/garlic for strict Buddhist vegan dining!',
+      };
+    } else {
+      story = {
+        title: 'Nét Thiền Thanh Tịnh Trong Tô Phở Chay Thuần Việt',
+        originStory:
+          'Kế thừa tinh hoa ẩm thực chay lâu đời gắn liền với văn hóa Phật giáo Việt Nam, Phở Chay là minh chứng tuyệt vời cho nghệ thuật chiết xuất vị ngọt umami thuần khiết từ thiên nhiên. Không cần xương thịt, nồi nước dùng vẫn ngọt sâu thanh tao nhờ củ cải trắng, mía lau, táo đỏ, nấm hương rừng cùng hồi quế thảo quả nướng thơm.\n\nKết hợp cùng bánh phở tươi mềm mượt, đậu phụ rán vàng giòn bên ngoài béo mềm bên trong và nấm đùi gà dai ngọt, tô Phở Chay mang lại cảm giác nhẹ nhõm, an yên và tràn đầy năng lượng.',
+        eatingEtiquette:
+          '1. Nếm trước một thìa nước dùng rau củ để cảm nhận vị ngọt thanh tự nhiên từ nấm hương và củ cải.\n2. Vắt thêm chút chanh tươi, thêm vài lát ớt hoặc tương ớt chay tùy khẩu vị.\n3. Thưởng thức cùng đậu phụ chiên, nấm đùi gà và các loại rau thơm tươi mát.',
+        localTip:
+          'Vào ngày Rằm và Mùng 1 âm lịch, người Việt rất chuộng ăn Phở Chay để thanh lọc cơ thể. Nếu bạn ăn chay trường kiêng ngũ vị tân, có thể chọn mức rau thơm 0 để bỏ hành hoa!',
       };
     }
   } else {
@@ -600,6 +824,12 @@ Return ONLY valid JSON.
   if (nLower.includes('us') || nLower.includes('america') || nLower.includes('mỹ') || nLower.includes('western') || nLower.includes('tây')) {
     return {
       tastePreferences: { spice_level: 1, sweetness: 3, sourness: 2, fish_sauce_intensity: 1, herb_intensity: 2, oil_richness: 2 },
+      dietaryRestrictions: [],
+    };
+  }
+  if (nLower.includes('france') || nLower.includes('french') || nLower.includes('pháp')) {
+    return {
+      tastePreferences: { spice_level: 1, sweetness: 2, sourness: 2, fish_sauce_intensity: 2, herb_intensity: 3, oil_richness: 2 },
       dietaryRestrictions: [],
     };
   }

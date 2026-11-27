@@ -6,26 +6,15 @@ import { prisma } from '../lib/prisma.js';
 import type { ApiResponse, OrderSummary } from '@vft/shared';
 import { orderEvents } from '../services/order-events.js';
 import { demoOrderStore, type DemoOrderItem } from '../services/demo-orders.js';
-import { checkDatabaseReachability, normalizeDishSlug, withTimeout } from './dishes.js';
+import {
+  checkDatabaseReachability,
+  FALLBACK_DISHES,
+  FALLBACK_INGREDIENT_CODE_MAP,
+  normalizeDishSlug,
+  withTimeout,
+} from './dishes.js';
 
 export const orderRoutes: Router = Router();
-
-const FALLBACK_INGREDIENT_CODE_MAP: Record<string, string> = {
-  'ing-beef': 'BEEF_SLICES',
-  'di-pho-beef': 'BEEF_SLICES',
-  'ing-pork': 'PORK_GRILLED',
-  'di-bc-pork': 'PORK_GRILLED',
-  'ing-pork-belly': 'PORK_BELLY',
-  'di-bm-pork': 'PORK_BELLY',
-  'ing-tofu': 'TOFU',
-  'ing-chili': 'FRESH_CHILI',
-  'di-pho-chili': 'FRESH_CHILI',
-  'di-bc-chili': 'FRESH_CHILI',
-  'ing-basil': 'THAI_BASIL',
-  'di-pho-basil': 'THAI_BASIL',
-  'ing-cilantro': 'CILANTRO',
-  'di-bm-cilantro': 'CILANTRO',
-};
 
 // Helper to compute phone lookup hash
 function getPhoneSecret(): string {
@@ -216,23 +205,24 @@ function createDemoOrder(
   const id = `demo-${randNum}`;
 
   let orderSubtotal = 0;
-  let orderCustomizationTotal = 0;
+  const orderCustomizationTotal = 0;
   const deliveryFee = fulfillmentType === 'DELIVERY' ? 15000 : 0;
   const formattedItems: any[] = [];
 
   for (const item of items) {
-    const dishIdStr = String(item.dishId || '').toLowerCase();
-    const isBunCha = dishIdStr.includes('bun-cha');
-    const isPho = dishIdStr.includes('pho');
-    const isBanhMi = dishIdStr.includes('banh-mi');
-    const dishName = isBunCha
-      ? 'Bún Chả Hà Nội'
-      : isPho
-        ? 'Phở Bò Hà Nội'
-        : isBanhMi
-          ? 'Bánh Mì Kẹp Đặc Biệt'
-          : 'Món Việt Đặc Biệt';
-    const baseUnitPrice = isBunCha ? 60000 : isBanhMi ? 35000 : 65000;
+    const rawDishId = String(item.dishId || '').trim();
+    const normalizedSlug = normalizeDishSlug(rawDishId);
+    const matchedDish =
+      FALLBACK_DISHES.find(
+        (d) =>
+          d.id.toLowerCase() === rawDishId.toLowerCase() ||
+          d.slug.toLowerCase() === rawDishId.toLowerCase() ||
+          d.slug.toLowerCase() === normalizedSlug
+      ) ??
+      FALLBACK_DISHES.find((d) => rawDishId.toLowerCase().includes(d.slug));
+
+    const dishName = matchedDish?.name ?? 'Món Việt Đặc Biệt';
+    const baseUnitPrice = matchedDish?.basePrice ?? 65000;
     const qty = Number(item.quantity) || 1;
     const lineTotal = baseUnitPrice * qty;
     orderSubtotal += lineTotal;
@@ -275,7 +265,7 @@ function createDemoOrder(
     id,
     orderNumber,
     status: 'PENDING',
-    paymentStatus: 'UNPAID',
+    paymentStatus: paymentMethod === 'MOCK_PAYMENT' ? 'PAID' : 'UNPAID',
     paymentMethod,
     fulfillmentType,
     customerName: customer.name,
@@ -637,7 +627,7 @@ orderRoutes.post('/', validate(createOrderSchema), async (req, res, next) => {
               idempotencyKey: idempotencyKey ?? `IDEMP-${orderNumber}`,
               idempotencyRequestHash: payloadHash,
               status: 'PENDING',
-              paymentStatus: 'UNPAID',
+              paymentStatus: paymentMethod === 'MOCK_PAYMENT' ? 'PAID' : 'UNPAID',
               paymentMethod,
               fulfillmentType,
               currency: 'VND',
@@ -836,6 +826,66 @@ orderRoutes.get('/:orderNumber', async (req, res, next) => {
     if (demo) {
       res.json({
         data: formatDemoOrderDetail(demo),
+        error: null,
+      });
+      return;
+    }
+
+    res.status(404).json({
+      data: null,
+      error: { code: 'ORDER_NOT_FOUND', message: 'Order not found.' },
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/orders/:orderNumber/pay
+orderRoutes.post('/:orderNumber/pay', async (req, res, next) => {
+  try {
+    const orderNumber = String(req.params.orderNumber).trim();
+
+    if (await checkDatabaseReachability()) {
+      try {
+        const existing = await withTimeout(
+          prisma.order.findUnique({ where: { orderNumber } }),
+          800
+        );
+        if (existing) {
+          const updated = await withTimeout(
+            prisma.order.update({
+              where: { id: existing.id },
+              data: { paymentStatus: 'PAID' },
+              include: {
+                items: {
+                  include: {
+                    tasteCustomizations: true,
+                    ingredientCustomizations: true,
+                    substitutions: true,
+                  },
+                },
+                statusHistory: {
+                  orderBy: { createdAt: 'desc' },
+                },
+              },
+            }),
+            800
+          );
+          res.json({
+            data: formatPrismaOrderDetail(updated),
+            error: null,
+          });
+          return;
+        }
+      } catch {
+        // DB offline or timed out - fall back to demoOrderStore
+      }
+    }
+
+    const updatedDemo = demoOrderStore.markPaid(orderNumber);
+    if (updatedDemo) {
+      res.json({
+        data: formatDemoOrderDetail(updatedDemo),
         error: null,
       });
       return;

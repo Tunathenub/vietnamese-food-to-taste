@@ -91,7 +91,7 @@ function parseEtiquetteSteps(rawText: string): EtiquetteStep[] {
   const steps: EtiquetteStep[] = [];
 
   lines.forEach((line, index) => {
-    const match = line.match(/^(?:(?:bước|step)\s*)?(\d+)[\.\:\)]\s*(.*)$/i);
+    const match = line.match(/^(?:(?:bước|step)\s*)?(\d+)[.:)]\s*(.*)$/i);
     if (match) {
       const stepNum = parseInt(match[1], 10);
       steps.push({

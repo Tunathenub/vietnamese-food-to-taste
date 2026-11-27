@@ -101,6 +101,10 @@ export const en: TranslationDictionary = {
         name: 'Japanese Delicate (日本風)',
         description: 'Gentle umami broth, minimal spice and fish sauce, emphasizing natural meat freshness.',
       },
+      FR_BALANCED: {
+        name: 'French Balanced (Français)',
+        description: 'Mild spice, refined sweet-tangy balance, moderate fish sauce, and aromatic fresh herbs.',
+      },
     },
   },
   dish: {

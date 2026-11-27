@@ -76,6 +76,22 @@ export const PRESET_PROFILES: TasteProfileInfo[] = [
       oil_richness: 1,
     },
   },
+  {
+    code: 'FR_BALANCED',
+    name: 'Pháp hài hòa (French Balanced)',
+    countryCode: 'FR',
+    dialCode: '+33',
+    flag: '🇫🇷',
+    description: 'Ít cay, hài hòa vị chua ngọt, nước mắm thanh vừa và giàu hương thảo mộc tươi.',
+    defaults: {
+      spice_level: 1,
+      sweetness: 2,
+      sourness: 2,
+      fish_sauce_intensity: 2,
+      herb_intensity: 3,
+      oil_richness: 2,
+    },
+  },
 ];
 
 interface TasteState {

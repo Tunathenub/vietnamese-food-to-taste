@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router';
 import { useTasteStore, PRESET_PROFILES } from '../stores/taste-store';
-import { useTranslation, SupportedLanguage } from '../i18n';
+import { useTranslation } from '../i18n';
 
 export function TasteProfilesPage() {
   const navigate = useNavigate();
@@ -20,7 +20,7 @@ export function TasteProfilesPage() {
     setActiveProfile(profileCode);
     if (profileCode === 'KR_INSPIRED') setLanguage('ko');
     else if (profileCode === 'JP_DELICATE') setLanguage('ja');
-    else if (profileCode === 'WESTERN_MILD') setLanguage('en');
+    else if (profileCode === 'WESTERN_MILD' || profileCode === 'FR_BALANCED') setLanguage('en');
     else if (profileCode === 'AUTHENTIC_VN') setLanguage('vi');
 
     navigate('/menu');

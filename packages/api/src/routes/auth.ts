@@ -305,7 +305,7 @@ router.post('/register', validate(registerSchema), async (req, res, next) => {
     }
 
     // Always assign CUSTOMER role on self-registration (staff/admin accounts are provisioned separately)
-    const role: 'CUSTOMER' = 'CUSTOMER';
+    const role = 'CUSTOMER' as const;
 
     let user: StoredUser;
     try {
@@ -600,7 +600,7 @@ const onboardSchema = z.object({
 
 router.post('/onboard', validate(onboardSchema), async (req, res, next) => {
   try {
-    let userPayload = (req as any).user;
+    const userPayload = (req as any).user;
     let userId = userPayload?.id || req.body.userId;
 
     if (!userId) {

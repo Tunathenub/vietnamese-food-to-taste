@@ -1,15 +1,16 @@
 import { Link } from 'react-router';
 import { useTasteStore, PRESET_PROFILES } from '../stores/taste-store';
 import { useTranslation, getLocalizedDish } from '../i18n';
+import { handleDishImageError, getLocalDishImage } from '../lib/dish-helpers';
 
 export function HomePage() {
   const { activeProfile, setActiveProfile } = useTasteStore();
   const { t, language, formatPrice } = useTranslation();
 
   const featuredSlugs = [
-    { slug: 'pho-bo', basePrice: 65000, image: 'https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?w=600', category: t.dish.categories.NOODLE_SOUP },
-    { slug: 'bun-cha', basePrice: 60000, image: 'https://images.unsplash.com/photo-1594041680534-e8c8cdebd659?w=600', category: t.dish.categories.NOODLE },
-    { slug: 'banh-mi', basePrice: 35000, image: 'https://images.unsplash.com/photo-1626804475297-41608ea09aeb?w=600', category: t.dish.categories.SANDWICH },
+    { slug: 'pho-bo', basePrice: 65000, image: getLocalDishImage('pho-bo'), category: t.dish.categories.NOODLE_SOUP },
+    { slug: 'bun-cha', basePrice: 60000, image: getLocalDishImage('bun-cha'), category: t.dish.categories.NOODLE },
+    { slug: 'banh-mi', basePrice: 35000, image: getLocalDishImage('banh-mi'), category: t.dish.categories.SANDWICH },
   ];
 
   const localizedActiveName =
@@ -52,7 +53,7 @@ export function HomePage() {
           <h2 className="text-xl sm:text-2xl font-extrabold text-gray-900 mb-1.5">{t.taste.title}</h2>
           <p className="text-xs sm:text-sm text-gray-500">{t.taste.subtitle}</p>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4">
           {PRESET_PROFILES.map((profile) => {
             const isSelected = activeProfile.code === profile.code;
             const locProfile = t.taste.presetProfiles[profile.code as keyof typeof t.taste.presetProfiles];
@@ -109,6 +110,7 @@ export function HomePage() {
                     <img
                       src={item.image}
                       alt={loc.name}
+                      onError={(e) => handleDishImageError(e, item.slug)}
                       className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-xs px-2.5 py-1 rounded-full text-[10px] font-extrabold text-gray-800 shadow-2xs">

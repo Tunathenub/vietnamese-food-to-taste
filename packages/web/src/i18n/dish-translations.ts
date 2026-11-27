@@ -138,6 +138,50 @@ export const DISH_LOCALIZATION: Record<string, Record<SupportedLanguage, Localiz
       shortDescription: '浓郁香茅与顺化特色鲜香辣汤底，搭配粗米粉与牛腱肉，回味悠长。',
     },
   },
+  'banh-xeo': {
+    vi: {
+      name: 'Bánh Xèo Giòn Rụm',
+      shortDescription: 'Vỏ bánh nghệ giòn tan nhân tôm thịt giá đỗ, cuốn rau sống chấm nước mắm chua ngọt.',
+    },
+    en: {
+      name: 'Crispy Sizzling Crepe (Bánh Xèo)',
+      shortDescription: 'Golden turmeric rice-flour crepe filled with shrimp, pork & bean sprouts, wrapped in fresh herbs.',
+    },
+    ko: {
+      name: '바삭한 반쎄오 (Bánh Xèo)',
+      shortDescription: '새우, 돼지고기, 숙주를 넣은 바삭한 강황 쌀 크레페를 신선한 채소와 느억맘 소스에 싸 먹는 요리.',
+    },
+    ja: {
+      name: 'パリパリベトナム風お好み焼き (Bánh Xèo)',
+      shortDescription: 'ターメリック香るパリパリの生地に海老・豚肉・もやしを包み、生野菜と特製タレでいただく一皿。',
+    },
+    zh: {
+      name: '香脆越式煎饼 (Bánh Xèo)',
+      shortDescription: '金黄酥脆姜黄米浆煎饼，包裹鲜虾、五花肉与豆芽，配生菜香草蘸鱼露享用。',
+    },
+  },
+  'pho-chay': {
+    vi: {
+      name: 'Phở Chay Thanh Đạm',
+      shortDescription: 'Nước dùng rau củ nấm hương ninh ngọt tự nhiên, bánh phở mềm cùng đậu hũ chiên và nấm tươi.',
+    },
+    en: {
+      name: 'Vegetarian Pho (Phở Chay)',
+      shortDescription: 'Aromatic vegetable & shiitake broth simmered with star anise, served with tofu, mushrooms & rice noodles.',
+    },
+    ko: {
+      name: '채식 쌀국수 (Phở Chay)',
+      shortDescription: '표고버섯과 채소로 맑게 우려낸 깊은 육수에 두부와 신선한 버섯을 올린 건강한 비건 쌀국수.',
+    },
+    ja: {
+      name: 'ヘルシー精進フォー (Phở Chay)',
+      shortDescription: '椎茸と香味野菜から丁寧に取った澄んだ出汁に、揚げ豆腐とキノコをのせた優しい味わいのフォー。',
+    },
+    zh: {
+      name: '清香素食河粉 (Phở Chay)',
+      shortDescription: '香菇与时蔬慢熬清甜汤底，搭配香煎豆腐、鲜菇与爽滑河粉，清爽无负担。',
+    },
+  },
 };
 
 export function getLocalizedDish(

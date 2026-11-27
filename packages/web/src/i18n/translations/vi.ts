@@ -101,6 +101,10 @@ export const vi: TranslationDictionary = {
         name: 'Nhật Bản thanh tao (Japanese Delicate)',
         description: 'Vị thanh ngọt tự nhiên của nước dùng, tối giản cay và mắm, tôn vinh độ tươi của thịt.',
       },
+      FR_BALANCED: {
+        name: 'Pháp hài hòa (French Balanced)',
+        description: 'Ít cay, cân bằng tinh tế giữa vị chua ngọt, nước mắm vừa phải và thảo mộc tươi.',
+      },
     },
   },
   dish: {

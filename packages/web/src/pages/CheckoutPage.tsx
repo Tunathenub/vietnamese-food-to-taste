@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router';
 import { useCartStore } from '../stores/cart-store';
 import { useAuthStore } from '../stores/auth-store';
 import { useTasteStore } from '../stores/taste-store';
-import { useTranslation } from '../i18n';
+import { useTranslation, formatPrice as formatCurrencyForLang } from '../i18n';
 import { api } from '../lib/api-client';
 
 const COMMON_DIAL_CODES = [
@@ -26,7 +26,7 @@ export function CheckoutPage() {
   const { items, clearCart } = useCartStore();
   const user = useAuthStore((state) => state.user);
   const activeProfile = useTasteStore((state) => state.activeProfile);
-  const { t, formatPrice } = useTranslation();
+  const { t, language, formatPrice } = useTranslation();
 
   const [name, setName] = useState(user?.name || '');
   const [dialCode, setDialCode] = useState(activeProfile?.dialCode || '+84');
@@ -480,6 +480,90 @@ export function CheckoutPage() {
                   <div className="text-gray-500 text-[11px]">{t.checkout.prepaidDesc}</div>
                 </div>
               </label>
+
+              {paymentMethod === 'MOCK_PAYMENT' && (
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 space-y-3 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="font-bold text-emerald-950 flex items-center gap-1.5">
+                      <span>📲</span>
+                      <span>Online Payment Sandbox / VietQR Preview</span>
+                    </div>
+                    <span className="rounded-full bg-emerald-700 text-white px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide">
+                      Simulated QR • Card Test
+                    </span>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row items-center gap-4 rounded-xl bg-white p-3.5 border border-emerald-100">
+                    <div className="shrink-0 rounded-lg border border-gray-200 bg-white p-2 shadow-2xs">
+                      <svg
+                        width="76"
+                        height="76"
+                        viewBox="0 0 76 76"
+                        role="img"
+                        aria-label="Simulated VietQR Sandbox Code"
+                        className="block"
+                      >
+                        <rect width="76" height="76" fill="#ffffff" />
+                        <rect x="4" y="4" width="20" height="20" fill="#065f46" />
+                        <rect x="8" y="8" width="12" height="12" fill="#ffffff" />
+                        <rect x="11" y="11" width="6" height="6" fill="#065f46" />
+                        <rect x="52" y="4" width="20" height="20" fill="#065f46" />
+                        <rect x="56" y="8" width="12" height="12" fill="#ffffff" />
+                        <rect x="59" y="11" width="6" height="6" fill="#065f46" />
+                        <rect x="4" y="52" width="20" height="20" fill="#065f46" />
+                        <rect x="8" y="56" width="12" height="12" fill="#ffffff" />
+                        <rect x="11" y="59" width="6" height="6" fill="#065f46" />
+                        <rect x="30" y="6" width="6" height="6" fill="#111827" />
+                        <rect x="40" y="10" width="6" height="6" fill="#111827" />
+                        <rect x="30" y="20" width="14" height="6" fill="#111827" />
+                        <rect x="6" y="30" width="6" height="14" fill="#111827" />
+                        <rect x="18" y="34" width="10" height="6" fill="#111827" />
+                        <rect x="34" y="34" width="8" height="8" fill="#ea580c" />
+                        <rect x="48" y="30" width="10" height="6" fill="#111827" />
+                        <rect x="64" y="32" width="8" height="12" fill="#111827" />
+                        <rect x="32" y="48" width="8" height="8" fill="#111827" />
+                        <rect x="46" y="50" width="10" height="6" fill="#111827" />
+                        <rect x="62" y="52" width="10" height="10" fill="#111827" />
+                        <rect x="34" y="64" width="18" height="8" fill="#111827" />
+                        <rect x="58" y="66" width="14" height="6" fill="#065f46" />
+                      </svg>
+                    </div>
+
+                    <div className="flex-1 space-y-1.5 text-center sm:text-left">
+                      <div className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">
+                        VietQR • International Card Sandbox
+                      </div>
+                      <div className="text-sm font-black text-emerald-900">
+                        {formatCurrencyForLang(total, 'vi', false)}
+                        <span className="ml-2 text-xs font-bold text-emerald-700">
+                          (
+                          {language === 'vi'
+                            ? formatCurrencyForLang(total, 'en', true)
+                            : formatPrice(total)}
+                          )
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap justify-center sm:justify-start gap-1.5 pt-0.5">
+                        <span className="rounded-md bg-slate-100 border border-slate-200 px-2 py-0.5 text-[10px] font-semibold text-slate-700">
+                          💳 Test Card **** 4242
+                        </span>
+                        <span className="rounded-md bg-emerald-100 border border-emerald-200 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
+                          🏦 VietQR NAPAS 24/7
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <p className="text-[11px] text-emerald-900 leading-relaxed flex items-start gap-1.5">
+                    <span>✓</span>
+                    <span>
+                      <strong>Sandbox auto-settlement:</strong> Submitting this order marks payment status as{' '}
+                      <code className="rounded bg-emerald-100 px-1 py-0.5 font-bold text-emerald-950">PAID</code>{' '}
+                      immediately for hotel lobby drop-off (no real card charge).
+                    </span>
+                  </p>
+                </div>
+              )}
             </div>
           </div>
 
