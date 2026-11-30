@@ -146,6 +146,7 @@ export function MenuPage() {
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState('ALL');
   const [vegetarianOnly, setVegetarianOnly] = useState(false);
+  const [peanutFreeOnly, setPeanutFreeOnly] = useState(false);
   const [priceRange, setPriceRange] = useState<'ALL' | 'UNDER_50K' | '50K_70K' | 'OVER_70K'>('ALL');
 
   const handleQuickAdd = (dish: DishItem) => {
@@ -163,6 +164,7 @@ export function MenuPage() {
       substitutionIds: [],
       notes: '',
     });
+    (useCartStore.getState() as { openDrawer?: () => void }).openDrawer?.();
     setQuickToast(loc.name);
     setTimeout(() => setQuickToast(null), 3500);
   };
@@ -193,7 +195,7 @@ export function MenuPage() {
     { code: 'APPETIZER', name: t.dish.categories.APPETIZER },
   ];
 
-  const priceFilters = [
+  const priceFilters: Array<{ key: 'ALL' | 'UNDER_50K' | '50K_70K' | 'OVER_70K'; label: string }> = [
     { key: 'ALL', label: t.dish.filters.priceAll },
     { key: 'UNDER_50K', label: t.dish.filters.priceUnder50k },
     { key: '50K_70K', label: t.dish.filters.price50kTo70k },
@@ -206,7 +208,8 @@ export function MenuPage() {
     if (
       search &&
       !d.name.toLowerCase().includes(search.toLowerCase()) &&
-      !loc.name.toLowerCase().includes(search.toLowerCase())
+      !loc.name.toLowerCase().includes(search.toLowerCase()) &&
+      !(loc.shortDescription || '').toLowerCase().includes(search.toLowerCase())
     ) {
       return false;
     }
@@ -216,6 +219,10 @@ export function MenuPage() {
       );
       if (!hasVegTag) return false;
     }
+    if (peanutFreeOnly) {
+      const hasPeanut = formatAllergenBadges(d.allergens).some((a) => a.code === 'PEANUT');
+      if (hasPeanut) return false;
+    }
 
     if (priceRange === 'UNDER_50K' && d.basePrice >= 50000) return false;
     if (priceRange === '50K_70K' && (d.basePrice < 50000 || d.basePrice > 70000)) return false;
@@ -224,267 +231,325 @@ export function MenuPage() {
     return true;
   });
 
+  const hasActiveFilters =
+    activeCategory !== 'ALL' ||
+    Boolean(search) ||
+    vegetarianOnly ||
+    peanutFreeOnly ||
+    priceRange !== 'ALL';
+
+  const resetFilters = () => {
+    setActiveCategory('ALL');
+    setSearch('');
+    setVegetarianOnly(false);
+    setPeanutFreeOnly(false);
+    setPriceRange('ALL');
+  };
+
   const localizedProfileName =
     t.taste.presetProfiles[activeProfile?.code as keyof typeof t.taste.presetProfiles]?.name ||
     activeProfile?.name;
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      {/* Header Banner */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 py-8 sm:px-6">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-2">
+    <div className="min-h-screen bg-[#FBF9F5] text-[#1A1A1A]">
+      {/* Editorial Header Banner */}
+      <header className="bg-[#F3EFE6] border-b border-[#E5DFD2]">
+        <div className="max-w-7xl mx-auto px-4 py-10 sm:px-6 lg:px-8">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="max-w-2xl">
+              <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0B3B24] mb-3">
+                <span>🌿</span>
+                <span>{t.nav.brandTagline}</span>
+              </div>
+              <h1 className="font-serif-editorial text-4xl sm:text-5xl font-medium tracking-tight text-[#1A1A1A] mb-3">
                 {t.nav.menu}
               </h1>
-              <p className="text-sm text-gray-500">
+              <p className="text-sm sm:text-base text-[#5C665E] leading-relaxed">
                 {t.taste.subtitle}
               </p>
             </div>
 
-            {/* Active Taste Profile Tag */}
-            {activeProfile && (
-              <div className="inline-flex items-center gap-2 rounded-2xl bg-orange-50 border border-orange-200 px-4 py-2 text-xs text-orange-950 shadow-2xs">
-                <span>🎯 {t.dish.matchedProfile}:</span>
-                <span className="font-bold text-orange-600">
-                  {activeProfile.flag} {localizedProfileName}
+            <div className="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-3 shrink-0">
+              {/* Active Taste Profile Badge */}
+              {activeProfile && (
+                <div className="inline-flex items-center justify-between sm:justify-start gap-2.5 rounded-full bg-white border border-[#E5DFD2] px-4 py-2 text-xs text-[#1A1A1A] shadow-2xs">
+                  <span className="text-[#5C665E]">{t.dish.matchedProfile}:</span>
+                  <span className="font-semibold text-[#0B3B24]">
+                    {activeProfile.flag} {localizedProfileName}
+                  </span>
+                  <Link
+                    to="/taste-profiles"
+                    className="rounded-full bg-[#E8F0E8] px-2.5 py-0.5 text-[11px] font-semibold text-[#0B3B24] hover:bg-[#0B3B24] hover:text-[#FBF9F5] transition-colors"
+                  >
+                    {t.nav.changeTaste}
+                  </Link>
+                </div>
+              )}
+
+              {/* Pill Search Bar */}
+              <div className="relative w-full sm:w-80">
+                <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-[#5C665E]">
+                  🔍
                 </span>
-                <Link to="/taste-profiles" className="text-[11px] underline text-gray-500 hover:text-orange-600 ml-1">
-                  {t.nav.changeTaste}
-                </Link>
+                <input
+                  type="text"
+                  placeholder={t.common.searchPlaceholder}
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  aria-label={t.common.search}
+                  className="w-full rounded-full bg-white border border-[#E5DFD2] pl-10 pr-9 py-2.5 text-xs sm:text-sm text-[#1A1A1A] placeholder:text-[#8A948C] shadow-2xs focus:outline-hidden focus:border-[#0B3B24] focus:ring-2 focus:ring-[#0B3B24]/15 transition-all"
+                />
+                {search && (
+                  <button
+                    type="button"
+                    onClick={() => setSearch('')}
+                    aria-label={t.common.close}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 rounded-full bg-[#F3EFE6] text-[#5C665E] hover:text-[#1A1A1A] text-xs flex items-center justify-center"
+                  >
+                    ✕
+                  </button>
+                )}
               </div>
-            )}
+            </div>
           </div>
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-7xl mx-auto px-4 py-8 sm:px-6 flex flex-col md:flex-row gap-8">
-        {/* Sidebar Filters */}
-        <div className="w-full md:w-64 shrink-0">
-          <div className="bg-white rounded-2xl shadow-2xs border border-gray-100 p-5 sticky top-24 space-y-6">
-            {/* Search */}
-            <div>
-              <h3 className="font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
-                {t.common.search}
-              </h3>
-              <input
-                type="text"
-                placeholder={t.common.searchPlaceholder}
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2 text-xs focus:outline-hidden focus:border-orange-500 focus:ring-1 focus:ring-orange-500 transition-colors"
-              />
-            </div>
+      {/* Sticky Horizontal Filter Bar */}
+      <div className="sticky top-16 z-30 bg-[#FBF9F5]/95 backdrop-blur-md border-b border-[#E5DFD2]">
+        <div className="max-w-7xl mx-auto px-4 py-3.5 sm:px-6 lg:px-8 space-y-3">
+          {/* Row 1: Category Pills */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+            {categories.map((cat) => {
+              const isActive = activeCategory === cat.code;
+              return (
+                <button
+                  key={cat.code}
+                  type="button"
+                  onClick={() => setActiveCategory(cat.code)}
+                  className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                    isActive
+                      ? 'bg-[#0B3B24] text-[#FBF9F5] shadow-2xs'
+                      : 'bg-white border border-[#E5DFD2] text-[#2C352E] hover:border-[#0B3B24]/40 hover:bg-[#F3EFE6]'
+                  }`}
+                >
+                  {cat.name}
+                </button>
+              );
+            })}
+          </div>
 
-            {/* Category Filter */}
-            <div>
-              <h3 className="font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
-                {t.common.filter}
-              </h3>
-              <div className="flex flex-col gap-1.5 text-xs">
-                {categories.map((cat) => (
-                  <button
-                    key={cat.code}
-                    onClick={() => setActiveCategory(cat.code)}
-                    className={`text-left px-3.5 py-2 rounded-xl font-medium transition-colors ${
-                      activeCategory === cat.code
-                        ? 'bg-orange-50 text-orange-700 font-bold'
-                        : 'text-gray-600 hover:bg-slate-50 hover:text-gray-900'
-                    }`}
-                  >
-                    {cat.name}
-                  </button>
-                ))}
-              </div>
-            </div>
+          {/* Row 2: Dietary, Peanut-Free, Price Range & Reset */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setVegetarianOnly((prev) => !prev)}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                  vegetarianOnly
+                    ? 'bg-[#0B3B24] text-[#FBF9F5] shadow-2xs'
+                    : 'bg-white border border-[#E5DFD2] text-[#2C352E] hover:border-[#0B3B24]/40'
+                }`}
+              >
+                🌱 {t.dish.filters.vegetarianOnly}
+              </button>
 
-            {/* Vegetarian Filter */}
-            <div className="pt-4 border-t border-gray-100">
-              <label className="flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-gray-700 hover:text-gray-900">
-                <input
-                  type="checkbox"
-                  checked={vegetarianOnly}
-                  onChange={(e) => setVegetarianOnly(e.target.checked)}
-                  className="rounded-sm text-orange-600 focus:ring-orange-500 h-4 w-4"
-                />
-                <span>🌱 {t.dish.filters.vegetarianOnly}</span>
-              </label>
-            </div>
+              <button
+                type="button"
+                onClick={() => setPeanutFreeOnly((prev) => !prev)}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                  peanutFreeOnly
+                    ? 'bg-[#0B3B24] text-[#FBF9F5] shadow-2xs'
+                    : 'bg-white border border-[#E5DFD2] text-[#2C352E] hover:border-[#0B3B24]/40'
+                }`}
+              >
+                🥜 {language === 'vi' ? 'Không đậu phộng' : 'Peanut-Free'}
+              </button>
 
-            {/* Price Filter */}
-            <div className="pt-4 border-t border-gray-100">
-              <h3 className="font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
-                {t.common.price}
-              </h3>
-              <div className="flex flex-col gap-1.5 text-xs">
-                {priceFilters.map((pr) => (
+              <span className="hidden sm:inline-block h-4 w-px bg-[#E5DFD2] mx-1" />
+
+              {priceFilters.map((pr) => {
+                const isActive = priceRange === pr.key;
+                return (
                   <button
                     key={pr.key}
-                    onClick={() => setPriceRange(pr.key as any)}
-                    className={`text-left px-3.5 py-2 rounded-xl transition ${
-                      priceRange === pr.key
-                        ? 'bg-orange-50 text-orange-700 font-bold'
-                        : 'text-gray-600 hover:bg-slate-50'
+                    type="button"
+                    onClick={() => setPriceRange(pr.key)}
+                    className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-all cursor-pointer ${
+                      isActive
+                        ? 'bg-[#E8F0E8] border border-[#0B3B24] text-[#0B3B24] font-semibold'
+                        : 'bg-[#F3EFE6]/70 border border-transparent text-[#5C665E] hover:border-[#E5DFD2] hover:text-[#1A1A1A]'
                     }`}
                   >
                     {pr.label}
                   </button>
-                ))}
-              </div>
+                );
+              })}
             </div>
 
-            {/* Reset Filters */}
-            {(activeCategory !== 'ALL' || search || vegetarianOnly || priceRange !== 'ALL') && (
+            <div className="flex items-center gap-3 ml-auto">
+              <span className="text-xs text-[#5C665E] font-medium">
+                {filteredDishes.length} {t.common.items}
+              </span>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="rounded-full border border-[#E5DFD2] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0B3B24] hover:bg-[#F3EFE6] transition-colors cursor-pointer"
+                >
+                  ↺ {t.taste.resetDefaults}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Editorial Grid */}
+      <main className="max-w-7xl mx-auto px-4 py-10 sm:px-6 lg:px-8">
+        {loading && dishes.length === 0 ? (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-7 animate-pulse">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <div key={i} className="bg-white rounded-3xl h-96 border border-[#E5DFD2]" />
+            ))}
+          </div>
+        ) : filteredDishes.length === 0 ? (
+          <div className="rounded-3xl border border-dashed border-[#D6CEBE] bg-white p-14 text-center my-4 shadow-2xs">
+            <span className="text-4xl mb-3 block">🥗</span>
+            <p className="font-serif-editorial text-2xl font-medium text-[#1A1A1A]">
+              {language === 'vi' ? 'Không tìm thấy món phù hợp' : 'No matching dishes found'}
+            </p>
+            <p className="text-sm text-[#5C665E] mt-1.5 max-w-md mx-auto">
+              {t.common.searchPlaceholder}
+            </p>
+            {hasActiveFilters && (
               <button
-                onClick={() => {
-                  setActiveCategory('ALL');
-                  setSearch('');
-                  setVegetarianOnly(false);
-                  setPriceRange('ALL');
-                }}
-                className="w-full text-center text-xs font-bold text-red-600 hover:text-red-700 py-1"
+                type="button"
+                onClick={resetFilters}
+                className="mt-5 rounded-full bg-[#0B3B24] px-5 py-2.5 text-xs font-semibold text-[#FBF9F5] hover:bg-[#145333] transition-colors cursor-pointer"
               >
-                {t.taste.resetDefaults} ↺
+                ↺ {t.taste.resetDefaults}
               </button>
             )}
           </div>
-        </div>
+        ) : (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-7">
+            {filteredDishes.map((dish) => {
+              const loc = getLocalizedDish(dish.slug, dish.name, dish.shortDescription, language);
+              const dietaryBadges = formatDietaryBadges(dish.dietaryTags, dish.isVegetarianFriendly);
+              const allergenBadges = formatAllergenBadges(dish.allergens);
+              const imageSrc =
+                dish.imageUrl || getLocalDishImage(dish.slug) || DISH_FALLBACK_IMAGES[dish.slug] || '';
 
-        {/* Dish Grid */}
-        <div className="flex-grow">
-          {loading && dishes.length === 0 ? (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 animate-pulse">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="bg-white rounded-3xl h-80 border border-gray-100" />
-              ))}
-            </div>
-          ) : filteredDishes.length === 0 ? (
-            <div className="rounded-3xl border border-dashed border-gray-200 bg-white p-12 text-center text-gray-500 my-4 shadow-2xs">
-              <span className="text-4xl mb-3 block">🍜</span>
-              <p className="text-base font-bold text-gray-800">
-                {t.cart.emptyTitle}
-              </p>
-              <p className="text-xs text-gray-400 mt-1">
-                {t.common.searchPlaceholder}
-              </p>
-            </div>
-          ) : (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredDishes.map((dish) => {
-                const loc = getLocalizedDish(dish.slug, dish.name, dish.shortDescription, language);
-                const dietaryBadges = formatDietaryBadges(dish.dietaryTags, dish.isVegetarianFriendly);
-                const allergenBadges = formatAllergenBadges(dish.allergens);
-                const imageSrc = dish.imageUrl || DISH_FALLBACK_IMAGES[dish.slug] || '';
-
-                return (
-                  <div
-                    key={dish.id}
-                    className="bg-white rounded-3xl border border-gray-100 overflow-hidden shadow-2xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between group"
-                  >
-                    <div>
-                      <div className="relative h-48 overflow-hidden bg-gray-100">
-                        <img
-                          src={imageSrc}
-                          alt={loc.name}
-                          onError={(e) => handleDishImageError(e, dish.slug)}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                          loading="lazy"
-                        />
-                        <div className="absolute top-3 left-3 flex flex-wrap gap-1">
-                          <span className="bg-black/70 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
-                            ⏱️ {dish.preparationTimeMinutes} {t.common.minutes}
+              return (
+                <article
+                  key={dish.id}
+                  className="rounded-3xl bg-white border border-[#E5DFD2] overflow-hidden shadow-2xs hover:shadow-md hover:border-[#0B3B24]/30 transition-all duration-300 flex flex-col justify-between group"
+                >
+                  <div>
+                    <Link to={`/menu/${dish.slug}`} className="block relative aspect-[4/3] overflow-hidden bg-[#F3EFE6]">
+                      <img
+                        src={imageSrc}
+                        alt={loc.name}
+                        onError={(e) => handleDishImageError(e, dish.slug)}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        loading="lazy"
+                      />
+                      <div className="absolute top-3.5 left-3.5 flex flex-wrap gap-1.5">
+                        <span className="rounded-full bg-[#FBF9F5]/95 backdrop-blur-xs border border-[#E5DFD2] text-[#1A1A1A] text-[11px] font-semibold px-3 py-1 shadow-2xs">
+                          ⏱ {dish.preparationTimeMinutes} {t.common.minutes}
+                        </span>
+                        {dietaryBadges.slice(0, 1).map((badge) => (
+                          <span
+                            key={badge.code}
+                            className="rounded-full bg-[#0B3B24]/90 backdrop-blur-xs text-[#FBF9F5] text-[11px] font-semibold px-3 py-1 shadow-2xs"
+                          >
+                            {badge.icon} {badge.label}
                           </span>
-                          {dietaryBadges.slice(0, 2).map((badge) => (
+                        ))}
+                      </div>
+                    </Link>
+
+                    <div className="p-6 pb-4">
+                      <Link to={`/menu/${dish.slug}`} className="block">
+                        <h2 className="font-serif-editorial text-2xl font-medium text-[#1A1A1A] group-hover:text-[#0B3B24] transition-colors leading-snug mb-2">
+                          {loc.name}
+                        </h2>
+                      </Link>
+                      <p className="text-xs sm:text-sm text-[#5C665E] line-clamp-2 leading-relaxed">
+                        {loc.shortDescription}
+                      </p>
+
+                      {(dietaryBadges.length > 1 || allergenBadges.length > 0) && (
+                        <div className="mt-4 flex flex-wrap gap-1.5">
+                          {dietaryBadges.slice(1).map((badge) => (
                             <span
                               key={badge.code}
-                              className="bg-emerald-600/90 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded-full"
+                              className="inline-flex items-center gap-1 rounded-full bg-[#E8F0E8] border border-[#C5DEC8] px-2.5 py-0.5 text-[11px] font-medium text-[#0B3B24]"
                             >
                               {badge.icon} {badge.label}
                             </span>
                           ))}
+                          {allergenBadges.map((allergen) => (
+                            <span
+                              key={allergen.code}
+                              className="inline-flex items-center gap-1 rounded-full bg-[#FBF5E6] border border-[#E7D8B5] px-2.5 py-0.5 text-[11px] font-medium text-[#785213]"
+                            >
+                              ⚠️ {allergen.label}
+                            </span>
+                          ))}
                         </div>
-                      </div>
-
-                      <div className="p-5">
-                        <div className="flex justify-between items-baseline mb-1">
-                          <h2 className="text-lg font-bold text-gray-900 group-hover:text-orange-600 transition-colors">
-                            {loc.name}
-                          </h2>
-                        </div>
-                        <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed">
-                          {loc.shortDescription}
-                        </p>
-                        {(allergenBadges.length > 0 || dietaryBadges.length > 2) && (
-                          <div className="mt-3 flex flex-wrap gap-1.5">
-                            {dietaryBadges.slice(2).map((badge) => (
-                              <span
-                                key={badge.code}
-                                className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-semibold text-emerald-800"
-                              >
-                                {badge.icon} {badge.label}
-                              </span>
-                            ))}
-                            {allergenBadges.map((allergen) => (
-                              <span
-                                key={allergen.code}
-                                className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2 py-0.5 text-[10px] font-semibold text-amber-800"
-                              >
-                                ⚠️ {allergen.label}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="p-4 pt-0 border-t border-gray-50 mt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div>
-                        <span className="text-[10px] text-gray-400 block font-medium">
-                          {t.common.price}
-                        </span>
-                        <span className="text-sm font-black text-orange-600">
-                          {formatPrice(dish.basePrice)}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <Link
-                          to={`/menu/${dish.slug}`}
-                          className="rounded-xl border border-gray-300 hover:bg-gray-100 text-gray-700 px-3 py-1.5 text-xs font-bold transition"
-                        >
-                          {t.common.viewDetails.split('&')[0]}
-                        </Link>
-                        <button
-                          type="button"
-                          onClick={() => handleQuickAdd(dish)}
-                          className="rounded-xl bg-orange-600 hover:bg-orange-700 text-white px-3 py-1.5 text-xs font-bold shadow-2xs transition"
-                        >
-                          + {t.dish.quickAdd.split(' ')[0]}
-                        </button>
-                      </div>
+                      )}
                     </div>
                   </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </div>
+
+                  <div className="px-6 py-4 border-t border-[#F3EFE6] flex items-center justify-between gap-3">
+                    <div>
+                      <span className="text-[11px] text-[#7A847C] block font-medium uppercase tracking-wider">
+                        {t.common.price}
+                      </span>
+                      <span className="text-base font-bold text-[#0B3B24]">
+                        {formatPrice(dish.basePrice)}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <Link
+                        to={`/menu/${dish.slug}`}
+                        className="rounded-full border border-[#0B3B24]/30 bg-white hover:bg-[#F3EFE6] text-[#0B3B24] px-3.5 py-2 text-xs font-semibold transition-colors"
+                      >
+                        {language === 'vi' ? 'Tùy chỉnh' : 'Customize'}
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => handleQuickAdd(dish)}
+                        className="rounded-full bg-[#0B3B24] hover:bg-[#145333] text-[#FBF9F5] px-4 py-2 text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
+                      >
+                        + {language === 'vi' ? 'Thêm' : 'Add'}
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </main>
 
       {/* Floating Quick Add Notification Toast */}
       {quickToast && (
-        <div className="fixed bottom-6 right-6 z-50 bg-slate-900 text-white p-4 rounded-2xl shadow-2xl border border-slate-700 max-w-sm flex items-center justify-between gap-4 animate-fade-in">
+        <div className="fixed bottom-6 right-6 z-50 bg-[#0B3B24] text-[#FBF9F5] p-4 rounded-2xl shadow-xl border border-[#1E5B3D] max-w-sm flex items-center justify-between gap-4">
           <div>
-            <div className="text-xs font-bold text-orange-400 flex items-center gap-1.5">
+            <div className="text-xs font-bold text-[#B7E1C4] flex items-center gap-1.5">
               <span>✓</span> {t.common.addedToCart}
             </div>
-            <div className="text-xs text-slate-200 mt-0.5 line-clamp-1">{quickToast}</div>
+            <div className="text-xs text-[#FBF9F5] mt-0.5 line-clamp-1 font-medium">{quickToast}</div>
           </div>
           <div className="flex items-center gap-2">
             <button
+              type="button"
               onClick={() => navigate('/checkout')}
-              className="rounded-xl bg-orange-600 hover:bg-orange-500 text-white px-3 py-1.5 text-xs font-bold whitespace-nowrap shadow-2xs transition"
+              className="rounded-full bg-[#FBF9F5] hover:bg-[#F3EFE6] text-[#0B3B24] px-3.5 py-1.5 text-xs font-bold whitespace-nowrap transition-colors cursor-pointer"
             >
               {t.common.checkout} →
             </button>

@@ -119,23 +119,29 @@ export function CulturalStorySection({ dishSlug }: CulturalStorySectionProps) {
   const [story, setStory] = useState<CulturalDishStory | null>(defaultFallback);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [refreshedNotice, setRefreshedNotice] = useState<boolean>(false);
 
   const fetchStory = useCallback(
     async (isManualRefresh = false) => {
       setLoading(true);
       setError(null);
+      setRefreshedNotice(false);
       try {
-        const res = await api.post<CulturalDishStory>('/api/ai/dish-story', {
+        const res = await api.post<CulturalDishStory>('/ai/dish-story', {
           dishSlug: normalizedSlug,
           language,
+          forceRefresh: isManualRefresh,
         });
 
         const storyData = res?.data || (res as any)?.title ? (res.data || (res as any)) : null;
 
         if (storyData && storyData.title && storyData.originStory) {
           setStory(storyData);
+          if (isManualRefresh) {
+            setRefreshedNotice(true);
+            setTimeout(() => setRefreshedNotice(false), 3000);
+          }
         } else if (res?.error) {
-          // If server returns error, keep fallback or update with fallback for the current lang
           const fallback = FALLBACK_STORIES[normalizedSlug]?.[langKey] || FALLBACK_STORIES['pho-bo'][langKey];
           setStory(fallback);
           if (isManualRefresh) {
@@ -169,47 +175,56 @@ export function CulturalStorySection({ dishSlug }: CulturalStorySectionProps) {
   const etiquetteSteps = story?.eatingEtiquette ? parseEtiquetteSteps(story.eatingEtiquette) : [];
 
   return (
-    <section className="rounded-3xl bg-gradient-to-b from-amber-50/50 via-white to-orange-50/30 border border-amber-200/80 p-6 sm:p-8 shadow-xs transition-all duration-300">
+    <section className="rounded-3xl bg-[#F3EFE6]/70 border border-[#E5DFD2] p-6 sm:p-8 shadow-2xs transition-all duration-300">
       {/* 1. Header with Reload/Regenerate Button */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-amber-200/70 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5DFD2] pb-5">
         <div>
-          <h2 className="text-xl sm:text-2xl font-black text-gray-900 leading-tight">
-            ✨ Chuyện Ẩm Thực &amp; Hướng Dẫn Ăn Chuẩn Vị (AI Cultural Story &amp; Etiquette)
+          <h2 className="font-serif-editorial text-2xl sm:text-3xl font-medium text-[#1A1A1A] leading-tight">
+            {langKey === 'vi'
+              ? '✨ Chuyện Ẩm Thực & Hướng Dẫn Ăn Chuẩn Vị'
+              : '✨ AI Cultural Story & Dining Etiquette'}
           </h2>
-          <p className="text-xs sm:text-sm text-stone-600 mt-1">
+          <p className="text-xs sm:text-sm text-[#5C665E] mt-1.5">
             {langKey === 'vi'
               ? 'Khám phá văn hóa, cội nguồn và bí quyết thưởng thức trọn vẹn hương vị truyền thống.'
               : 'Explore cultural heritage, historical origins, and step-by-step local dining etiquette.'}
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => fetchStory(true)}
-          disabled={loading}
-          aria-label={langKey === 'vi' ? 'Làm mới câu chuyện' : 'Regenerate cultural story'}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-100 hover:bg-amber-200 active:bg-amber-300 text-amber-900 px-4 py-2.5 text-xs sm:text-sm font-bold transition disabled:opacity-50 cursor-pointer shadow-2xs self-start sm:self-auto shrink-0"
-        >
-          <span className={`text-base ${loading ? 'animate-spin' : ''}`}>🔄</span>
-          <span>
-            {loading
-              ? langKey === 'vi'
-                ? 'Đang lắng nghe AI...'
-                : 'Consulting AI...'
-              : langKey === 'vi'
-              ? 'Làm mới câu chuyện'
-              : 'Regenerate Story'}
-          </span>
-        </button>
+        <div className="flex items-center gap-2.5 self-start sm:self-auto shrink-0">
+          {refreshedNotice && (
+            <span className="text-xs font-semibold text-[#0B3B24] bg-[#E8F0E8] border border-[#C5DEC8] px-3 py-1.5 rounded-full">
+              {langKey === 'vi' ? '✓ Đã làm mới' : '✓ Refreshed'}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => fetchStory(true)}
+            disabled={loading}
+            aria-label={langKey === 'vi' ? 'Làm mới câu chuyện' : 'Regenerate cultural story'}
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-[#0B3B24] hover:bg-[#145333] text-[#FBF9F5] px-5 py-2.5 text-xs sm:text-sm font-semibold transition-colors disabled:opacity-50 cursor-pointer shadow-2xs shrink-0"
+          >
+            <span className={`text-sm ${loading ? 'animate-spin' : ''}`}>🔄</span>
+            <span>
+              {loading
+                ? langKey === 'vi'
+                  ? 'Đang lắng nghe AI...'
+                  : 'Consulting AI...'
+                : langKey === 'vi'
+                ? 'Làm mới câu chuyện'
+                : 'Regenerate Story'}
+            </span>
+          </button>
+        </div>
       </div>
 
       {error && (
-        <div className="mt-4 rounded-xl bg-amber-100/70 border border-amber-300 p-3 text-xs text-amber-900 flex items-center justify-between">
+        <div className="mt-4 rounded-2xl bg-[#FBF5E6] border border-[#E7D8B5] p-3.5 text-xs text-[#6B4A14] flex items-center justify-between">
           <span>⚠️ {error}</span>
           <button
             type="button"
             onClick={() => fetchStory(true)}
-            className="font-bold underline hover:text-amber-950 ml-2 cursor-pointer"
+            className="font-bold underline hover:text-[#1A1A1A] ml-2 cursor-pointer"
           >
             {langKey === 'vi' ? 'Thử lại' : 'Retry'}
           </button>
@@ -219,36 +234,36 @@ export function CulturalStorySection({ dishSlug }: CulturalStorySectionProps) {
       {/* 2. Loading Skeleton */}
       {loading ? (
         <div className="animate-pulse space-y-6 pt-6" data-testid="cultural-story-skeleton">
-          <div className="h-7 w-64 bg-amber-200/60 rounded-full"></div>
-          <div className="space-y-3 rounded-2xl bg-amber-50/60 p-5 border border-amber-200/50">
-            <div className="h-4 bg-amber-200/50 rounded-md w-full"></div>
-            <div className="h-4 bg-amber-200/50 rounded-md w-11/12"></div>
-            <div className="h-4 bg-amber-200/50 rounded-md w-4/5"></div>
+          <div className="h-7 w-64 bg-[#E5DFD2] rounded-full"></div>
+          <div className="space-y-3 rounded-2xl bg-[#FBF9F5] p-5 border border-[#E5DFD2]">
+            <div className="h-4 bg-[#E5DFD2] rounded-md w-full"></div>
+            <div className="h-4 bg-[#E5DFD2] rounded-md w-11/12"></div>
+            <div className="h-4 bg-[#E5DFD2] rounded-md w-4/5"></div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
-            <div className="h-32 bg-amber-100/70 rounded-2xl border border-amber-200/50 p-4"></div>
-            <div className="h-32 bg-amber-100/70 rounded-2xl border border-amber-200/50 p-4"></div>
-            <div className="h-32 bg-amber-100/70 rounded-2xl border border-amber-200/50 p-4"></div>
+            <div className="h-32 bg-white rounded-2xl border border-[#E5DFD2] p-4"></div>
+            <div className="h-32 bg-white rounded-2xl border border-[#E5DFD2] p-4"></div>
+            <div className="h-32 bg-white rounded-2xl border border-[#E5DFD2] p-4"></div>
           </div>
-          <div className="h-20 bg-amber-200/40 rounded-2xl border border-amber-300/40"></div>
+          <div className="h-20 bg-[#E8F0E8] rounded-2xl border border-[#C5DEC8]"></div>
         </div>
       ) : story ? (
         <div className="space-y-6 pt-6">
           {/* 3. Cultural Title Badge */}
           <div>
-            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-amber-100 to-orange-100 text-amber-900 border border-amber-300/80 text-xs sm:text-sm font-bold shadow-2xs">
+            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#E8F0E8] text-[#0B3B24] border border-[#C5DEC8] text-xs sm:text-sm font-semibold shadow-2xs">
               <span className="text-base select-none">🏮</span>
               <span>{story.title}</span>
             </span>
           </div>
 
           {/* 4. Origin Story Text */}
-          <div className="rounded-2xl bg-amber-50/40 p-5 sm:p-6 border border-amber-200/60 space-y-3">
-            <h3 className="text-xs sm:text-sm font-extrabold text-amber-900 uppercase tracking-wider flex items-center gap-2">
+          <div className="rounded-2xl bg-[#FBF9F5] p-5 sm:p-6 border border-[#E5DFD2] space-y-3">
+            <h3 className="text-xs sm:text-sm font-bold text-[#0B3B24] uppercase tracking-wider flex items-center gap-2">
               <span>📜</span>
               <span>{langKey === 'vi' ? 'Nguồn Gốc & Hồn Cốt Món Ăn' : 'Culinary Heritage & Origins'}</span>
             </h3>
-            <div className="space-y-3 font-serif text-stone-800 text-sm sm:text-base leading-relaxed tracking-normal">
+            <div className="space-y-3 font-serif-editorial text-[#2C352E] text-sm sm:text-base leading-relaxed tracking-normal">
               {originParagraphs.map((para, idx) => (
                 <p key={idx} className="leading-relaxed">
                   {para}
@@ -260,26 +275,26 @@ export function CulturalStorySection({ dishSlug }: CulturalStorySectionProps) {
           {/* 5. Step-by-step Dining Etiquette Cards */}
           {etiquetteSteps.length > 0 && (
             <div className="space-y-3">
-              <h3 className="text-xs sm:text-sm font-extrabold text-amber-900 uppercase tracking-wider flex items-center gap-2">
+              <h3 className="text-xs sm:text-sm font-bold text-[#0B3B24] uppercase tracking-wider flex items-center gap-2">
                 <span>🥢</span>
                 <span>{langKey === 'vi' ? 'Cách Ăn Chuẩn Vị Bản Địa' : 'Step-by-Step Dining Etiquette'}</span>
               </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
                 {etiquetteSteps.map((st) => (
                   <div
                     key={st.step}
-                    className="rounded-2xl bg-white p-4 sm:p-5 border border-amber-200/80 shadow-xs flex flex-col justify-between hover:border-amber-400 hover:shadow-sm transition-all"
+                    className="rounded-2xl bg-white p-4 sm:p-5 border border-[#E5DFD2] shadow-2xs flex flex-col justify-between hover:border-[#0B3B24]/40 transition-all"
                   >
                     <div>
                       <div className="flex items-center justify-between mb-3">
-                        <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-orange-600 text-white font-black text-xs shadow-2xs">
+                        <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[#0B3B24] text-[#FBF9F5] font-bold text-xs shadow-2xs">
                           {st.step}
                         </span>
-                        <span className="text-[11px] font-bold text-amber-800 uppercase tracking-wider">
+                        <span className="text-[11px] font-bold text-[#0B3B24] uppercase tracking-wider">
                           {langKey === 'vi' ? `Bước ${st.step}` : `Step ${st.step}`}
                         </span>
                       </div>
-                      <p className="text-xs sm:text-sm font-medium text-gray-800 leading-relaxed">
+                      <p className="text-xs sm:text-sm font-medium text-[#2C352E] leading-relaxed">
                         {st.text}
                       </p>
                     </div>
@@ -291,13 +306,13 @@ export function CulturalStorySection({ dishSlug }: CulturalStorySectionProps) {
 
           {/* 6. Local Tip Callout Banner */}
           {story.localTip && (
-            <div className="rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-300/80 p-4 sm:p-5 flex items-start gap-3.5 shadow-xs">
+            <div className="rounded-2xl bg-[#E8F0E8]/70 border border-[#C5DEC8] p-4 sm:p-5 flex items-start gap-3.5 shadow-2xs">
               <span className="text-2xl select-none shrink-0 mt-0.5">💡</span>
               <div className="space-y-1">
-                <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-amber-900">
+                <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0B3B24]">
                   {langKey === 'vi' ? 'Bí Kíp Bản Địa' : 'Local Tip'}:
                 </h4>
-                <p className="text-xs sm:text-sm text-amber-950 font-medium leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#1A2E22] font-medium leading-relaxed">
                   {story.localTip}
                 </p>
               </div>

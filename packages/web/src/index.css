@@ -1,1 +1,16 @@
 @import 'tailwindcss';
+
+@layer base {
+  html,
+  body {
+    background-color: #FBF9F5;
+    color: #1A1D1A;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+.font-serif-editorial {
+  font-family: 'Newsreader', Georgia, serif;
+}

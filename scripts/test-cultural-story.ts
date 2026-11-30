@@ -29,8 +29,8 @@ async function main() {
   );
 
   console.log('\n[Check 1] VI Story Section Render:');
-  const hasViHeader = htmlVi.includes('✨ Chuyện Ẩm Thực &amp; Hướng Dẫn Ăn Chuẩn Vị (AI Cultural Story &amp; Etiquette)') ||
-                      htmlVi.includes('✨ Chuyện Ẩm Thực & Hướng Dẫn Ăn Chuẩn Vị (AI Cultural Story & Etiquette)');
+  const hasViHeader = htmlVi.includes('✨ Chuyện Ẩm Thực &amp; Hướng Dẫn Ăn Chuẩn Vị') ||
+                      htmlVi.includes('✨ Chuyện Ẩm Thực & Hướng Dẫn Ăn Chuẩn Vị');
   console.log('Has Header:', hasViHeader);
   console.log('Has Badge (Hồn cốt):', htmlVi.includes('Hồn cốt ẩm thực than hoa Hà Nội'));
   console.log('Has Etiquette (Bước 1):', htmlVi.includes('Bước 1'));

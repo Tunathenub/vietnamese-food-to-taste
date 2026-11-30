@@ -91,19 +91,21 @@ export function OnboardingModal() {
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-fade-in border border-gray-100">
-        <div className="p-6">
-          <div className="flex items-center gap-2 mb-2">
-            <span className="text-3xl">✈️</span>
-            <h2 className="text-xl font-extrabold text-gray-900">{t.onboarding.welcomeTitle}</h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1410]/55 p-4 backdrop-blur-sm">
+      <div className="bg-[#FBF9F5] rounded-3xl shadow-2xl w-full max-w-md overflow-hidden animate-fade-in border border-[#E5DFD2]">
+        <div className="p-6 sm:p-7">
+          <div className="flex items-center gap-2.5 mb-2">
+            <span className="text-2xl">✈️</span>
+            <h2 className="font-serif-editorial text-xl sm:text-2xl font-medium text-[#1A1D1A]">
+              {t.onboarding.welcomeTitle}
+            </h2>
           </div>
-          <p className="text-gray-600 mb-5 text-xs sm:text-sm leading-relaxed">
+          <p className="text-[#5F665E] mb-5 text-xs sm:text-sm leading-relaxed">
             {t.onboarding.welcomeSubtitle}
           </p>
 
           <div className="mb-4">
-            <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
+            <label className="block text-[11px] font-semibold text-[#5F665E] uppercase tracking-wider mb-2">
               {t.onboarding.quickPicks}
             </label>
             <div className="flex flex-wrap gap-1.5">
@@ -112,10 +114,10 @@ export function OnboardingModal() {
                   key={pick.value}
                   type="button"
                   onClick={() => handleQuickPick(pick.value)}
-                  className={`text-xs px-2.5 py-1 rounded-full border transition font-medium ${
+                  className={`text-xs px-3 py-1.5 rounded-full border transition font-medium ${
                     nationality === pick.value
-                      ? 'bg-orange-600 text-white border-orange-600'
-                      : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
+                      ? 'bg-[#0B3B24] text-[#FBF9F5] border-[#0B3B24]'
+                      : 'bg-white text-[#1A1D1A] border-[#E5DFD2] hover:border-[#0B3B24]'
                   }`}
                 >
                   {pick.label}
@@ -126,7 +128,7 @@ export function OnboardingModal() {
 
           <form onSubmit={handleSubmit}>
             <div className="mb-4">
-              <label className="block text-xs font-bold text-gray-700 mb-1.5">
+              <label className="block text-[11px] font-semibold text-[#5F665E] uppercase tracking-wider mb-1.5">
                 {t.onboarding.nationalityLabel}
               </label>
               <input
@@ -135,12 +137,12 @@ export function OnboardingModal() {
                 onChange={(e) => setNationality(e.target.value)}
                 placeholder={t.onboarding.nationalityPlaceholder}
                 required
-                className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-300 focus:outline-hidden focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition shadow-2xs"
+                className="w-full px-4 py-2.5 text-sm rounded-2xl bg-white border border-[#E5DFD2] text-[#1A1D1A] focus:outline-hidden focus:ring-2 focus:ring-[#0B3B24] focus:border-[#0B3B24] transition"
               />
             </div>
 
             {error && (
-              <div className="mb-4 text-xs text-red-600 bg-red-50 p-3 rounded-lg border border-red-100">
+              <div className="mb-4 text-xs text-[#C84B24] bg-[#C84B24]/8 p-3 rounded-2xl border border-[#C84B24]/25">
                 {error}
               </div>
             )}
@@ -148,7 +150,7 @@ export function OnboardingModal() {
             <button
               type="submit"
               disabled={loading || !nationality.trim()}
-              className="w-full bg-orange-600 text-white font-bold py-3 px-4 rounded-xl hover:bg-orange-700 transition disabled:opacity-50 flex items-center justify-center gap-2 shadow-sm text-sm"
+              className="w-full bg-[#0B3B24] text-[#FBF9F5] font-semibold py-3 px-5 rounded-full hover:bg-[#072A19] transition disabled:opacity-50 flex items-center justify-center gap-2 text-sm"
             >
               {loading ? (
                 <>
@@ -160,7 +162,7 @@ export function OnboardingModal() {
             </button>
           </form>
         </div>
-        <div className="bg-slate-50 px-6 py-3 border-t border-gray-100 text-[11px] text-gray-500 text-center">
+        <div className="bg-[#F3EFE6] px-6 py-3.5 border-t border-[#E5DFD2] text-[11px] text-[#5F665E] text-center">
           💡 You can fine-tune spice, sweetness, and fish sauce anytime on each dish.
         </div>
       </div>

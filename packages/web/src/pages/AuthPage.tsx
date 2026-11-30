@@ -215,20 +215,20 @@ export function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-10 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-6 bg-white p-7 sm:p-9 rounded-3xl shadow-sm border border-gray-200">
+    <div className="min-h-screen flex items-center justify-center bg-[#FBF9F5] py-10 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-md w-full space-y-6 bg-white p-7 sm:p-9 rounded-3xl border border-[#E5DFD2]">
         
         {/* Header Icon & Title */}
         <div className="text-center">
-          <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-100 text-3xl mb-3 shadow-inner">
+          <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E8F0E8] border border-[#CFE0D1] text-3xl mb-3">
             {mode === 'login' ? '🍜' : mode === 'register' ? '✨' : '🔑'}
           </div>
-          <h2 className="text-2xl font-black text-gray-900 tracking-tight">
+          <h2 className="font-serif-editorial text-2xl sm:text-3xl font-medium text-[#1A1D1A] tracking-tight">
             {mode === 'login' && 'Đăng nhập tài khoản'}
             {mode === 'register' && 'Đăng ký thành viên mới'}
             {mode === 'forgot' && 'Khôi phục mật khẩu'}
           </h2>
-          <p className="mt-1 text-xs text-gray-500">
+          <p className="mt-1.5 text-xs text-[#5F665E]">
             {mode === 'login' && 'Chào mừng bạn quay lại với ẩm thực Việt tùy biến chuẩn vị'}
             {mode === 'register' && 'Lưu hồ sơ khẩu vị theo thói quen ẩm thực của đất nước bạn'}
             {mode === 'forgot' && 'Nhập email để nhận liên kết khôi phục mật khẩu'}
@@ -236,7 +236,7 @@ export function AuthPage() {
         </div>
 
         {/* Mode Switcher Tabs */}
-        <div className="flex rounded-xl bg-gray-100 p-1 text-xs font-bold text-gray-600">
+        <div className="flex rounded-full bg-[#F3EFE6] border border-[#E5DFD2] p-1 text-xs font-semibold text-[#5F665E]">
           <button
             type="button"
             onClick={() => {
@@ -244,8 +244,8 @@ export function AuthPage() {
               setError('');
               setSuccessMsg('');
             }}
-            className={`flex-1 py-2 rounded-lg transition ${
-              mode === 'login' ? 'bg-white text-orange-600 shadow-xs' : 'hover:text-gray-900'
+            className={`flex-1 py-2 rounded-full transition ${
+              mode === 'login' ? 'bg-[#0B3B24] text-[#FBF9F5]' : 'hover:text-[#1A1D1A]'
             }`}
           >
             Đăng nhập
@@ -257,8 +257,8 @@ export function AuthPage() {
               setError('');
               setSuccessMsg('');
             }}
-            className={`flex-1 py-2 rounded-lg transition ${
-              mode === 'register' ? 'bg-white text-orange-600 shadow-xs' : 'hover:text-gray-900'
+            className={`flex-1 py-2 rounded-full transition ${
+              mode === 'register' ? 'bg-[#0B3B24] text-[#FBF9F5]' : 'hover:text-[#1A1D1A]'
             }`}
           >
             Đăng ký
@@ -270,8 +270,8 @@ export function AuthPage() {
               setError('');
               setSuccessMsg('');
             }}
-            className={`flex-1 py-2 rounded-lg transition ${
-              mode === 'forgot' ? 'bg-white text-orange-600 shadow-xs' : 'hover:text-gray-900'
+            className={`flex-1 py-2 rounded-full transition ${
+              mode === 'forgot' ? 'bg-[#0B3B24] text-[#FBF9F5]' : 'hover:text-[#1A1D1A]'
             }`}
           >
             Quên MK
@@ -280,74 +280,74 @@ export function AuthPage() {
 
         {/* Quick Demo Login Box */}
         {mode === 'login' && (
-          <div className="bg-orange-50/70 border border-orange-200/80 rounded-2xl p-3.5 space-y-2">
-            <div className="text-[11px] font-bold text-orange-950 flex items-center justify-between">
+          <div className="bg-[#F3EFE6]/80 border border-[#E5DFD2] rounded-2xl p-3.5 space-y-2.5">
+            <div className="text-[11px] font-semibold text-[#1A1D1A] flex items-center justify-between">
               <span className="flex items-center gap-1.5">
                 <span>⚡</span> Tài khoản mẫu thử nghiệm (1-Click):
               </span>
-              <span className="text-[10px] text-orange-600 font-normal">MK: password123</span>
+              <span className="text-[10px] text-[#0B3B24] font-medium">MK: password123</span>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => handleQuickLogin('customer@demo.com', 'password123', 'CUSTOMER')}
                 disabled={loading}
-                className="text-left p-2.5 bg-white border border-orange-200 hover:border-orange-500 rounded-xl shadow-2xs transition group"
+                className="text-left p-2.5 bg-white border border-[#E5DFD2] hover:border-[#0B3B24] rounded-2xl transition group"
               >
-                <div className="text-xs font-bold text-gray-800 group-hover:text-orange-600 flex items-center gap-1">
+                <div className="text-xs font-semibold text-[#1A1D1A] group-hover:text-[#0B3B24] flex items-center gap-1">
                   <span>👤</span> Khách hàng
                 </div>
-                <div className="text-[10px] text-gray-500 font-mono truncate mt-0.5">customer@demo.com</div>
+                <div className="text-[10px] text-[#5F665E] font-mono truncate mt-0.5">customer@demo.com</div>
               </button>
               <button
                 type="button"
                 onClick={() => handleQuickLogin('staff@demo.com', 'password123', 'STAFF')}
                 disabled={loading}
-                className="text-left p-2.5 bg-white border border-orange-200 hover:border-orange-500 rounded-xl shadow-2xs transition group"
+                className="text-left p-2.5 bg-white border border-[#E5DFD2] hover:border-[#0B3B24] rounded-2xl transition group"
               >
-                <div className="text-xs font-bold text-gray-800 group-hover:text-orange-600 flex items-center gap-1">
+                <div className="text-xs font-semibold text-[#1A1D1A] group-hover:text-[#0B3B24] flex items-center gap-1">
                   <span>👨‍🍳</span> Nhân viên Bếp (STAFF)
                 </div>
-                <div className="text-[10px] text-gray-500 font-mono truncate mt-0.5">staff@demo.com</div>
+                <div className="text-[10px] text-[#5F665E] font-mono truncate mt-0.5">staff@demo.com</div>
               </button>
             </div>
           </div>
         )}
 
         {searchParams.get('notice') && (
-          <div className="bg-amber-50 border border-amber-200 text-amber-900 text-xs rounded-xl p-3 flex items-start gap-2 shadow-xs">
+          <div className="bg-[#F3EFE6] border border-[#C84B24]/30 text-[#1A1D1A] text-xs rounded-2xl p-3.5 flex items-start gap-2.5">
             <span className="text-base leading-none">🛡️</span>
             <div className="font-medium leading-relaxed">{searchParams.get('notice')}</div>
           </div>
         )}
 
         {searchParams.get('redirect') && !searchParams.get('notice') && (
-          <div className="bg-amber-50 border border-amber-200 text-amber-900 text-xs rounded-xl p-3 flex items-center gap-2">
+          <div className="bg-[#E8F0E8] border border-[#CFE0D1] text-[#0B3B24] text-xs rounded-2xl p-3.5 flex items-center gap-2">
             <span>🛒</span>
             <span>Bạn có thể đăng nhập để tiếp tục hoặc quay lại giỏ hàng đặt món nhanh với tư cách khách vãng lai.</span>
           </div>
         )}
 
         {error && (
-          <div className="text-red-700 text-xs bg-red-50 p-3 rounded-xl border border-red-200 flex items-start gap-2">
+          <div className="text-[#C84B24] text-xs bg-[#C84B24]/8 p-3.5 rounded-2xl border border-[#C84B24]/25 flex items-start gap-2">
             <span>⚠️</span>
             <div>{error}</div>
           </div>
         )}
 
         {successMsg && (
-          <div className="text-green-800 text-xs bg-green-50 p-3 rounded-xl border border-green-200 flex items-start gap-2">
+          <div className="text-[#0B3B24] text-xs bg-[#E8F0E8] p-3.5 rounded-2xl border border-[#CFE0D1] flex items-start gap-2">
             <span>✅</span>
             <div>{successMsg}</div>
           </div>
         )}
 
         {devResetUrl && (
-          <div className="bg-orange-50 border border-orange-200 p-3.5 rounded-xl text-xs space-y-1.5">
-            <div className="font-bold text-orange-900">🔗 Liên kết đặt lại mật khẩu (Môi trường Dev):</div>
+          <div className="bg-[#F3EFE6] border border-[#E5DFD2] p-3.5 rounded-2xl text-xs space-y-1.5">
+            <div className="font-semibold text-[#1A1D1A]">🔗 Liên kết đặt lại mật khẩu (Môi trường Dev):</div>
             <a
               href={devResetUrl}
-              className="inline-block text-orange-600 underline break-all font-mono hover:text-orange-800 text-[11px]"
+              className="inline-block text-[#0B3B24] underline break-all font-mono hover:text-[#072A19] text-[11px]"
             >
               Bấm vào đây để mở trang đặt lại mật khẩu mới →
             </a>
@@ -359,41 +359,41 @@ export function AuthPage() {
           {mode === 'register' && (
             <>
               <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                  Họ và tên <span className="text-red-500">*</span>
+                <label className="block text-[11px] font-semibold text-[#5F665E] uppercase tracking-wider mb-1.5">
+                  Họ và tên <span className="text-[#C84B24]">*</span>
                 </label>
                 <input
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  className="w-full px-4 py-2.5 border border-[#E5DFD2] bg-[#FBF9F5]/60 rounded-2xl text-[#1A1D1A] text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3B24] focus:border-[#0B3B24]"
                   placeholder="Ví dụ: Nguyễn Văn An / John Doe"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                  Số điện thoại <span className="text-red-500">*</span>
+                <label className="block text-[11px] font-semibold text-[#5F665E] uppercase tracking-wider mb-1.5">
+                  Số điện thoại <span className="text-[#C84B24]">*</span>
                 </label>
                 <input
                   type="tel"
                   required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  className="w-full px-4 py-2.5 border border-[#E5DFD2] bg-[#FBF9F5]/60 rounded-2xl text-[#1A1D1A] text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3B24] focus:border-[#0B3B24]"
                   placeholder="Ví dụ: 0912345678 / +84912345678"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                  Quốc gia / Nền văn hóa ẩm thực <span className="text-red-500">*</span>
+                <label className="block text-[11px] font-semibold text-[#5F665E] uppercase tracking-wider mb-1.5">
+                  Quốc gia / Nền văn hóa ẩm thực <span className="text-[#C84B24]">*</span>
                 </label>
                 <select
                   value={countryChoice}
                   onChange={(e) => setCountryChoice(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 bg-white"
+                  className="w-full px-4 py-2.5 border border-[#E5DFD2] bg-[#FBF9F5]/60 rounded-2xl text-[#1A1D1A] text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3B24] focus:border-[#0B3B24]"
                 >
                   {POPULAR_COUNTRIES.map((c) => (
                     <option key={c.code} value={c.code}>
@@ -409,10 +409,10 @@ export function AuthPage() {
                     value={customCountry}
                     onChange={(e) => setCustomCountry(e.target.value)}
                     placeholder="Nhập tên quốc gia của bạn (VD: Italy, Spain...)"
-                    className="mt-2 w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    className="mt-2 w-full px-4 py-2.5 border border-[#E5DFD2] bg-[#FBF9F5]/60 rounded-2xl text-[#1A1D1A] text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3B24] focus:border-[#0B3B24]"
                   />
                 )}
-                <p className="mt-1.5 text-[11px] text-gray-500">
+                <p className="mt-1.5 text-[11px] text-[#5F665E]">
                   💡 AI sẽ tự động phân tích và cấu hình các chỉ số mặn, ngọt, cay, nước mắm cho các món ăn theo gu của quốc gia này.
                 </p>
               </div>
@@ -420,24 +420,24 @@ export function AuthPage() {
           )}
 
           <div>
-            <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-              Địa chỉ Email <span className="text-red-500">*</span>
+            <label className="block text-[11px] font-semibold text-[#5F665E] uppercase tracking-wider mb-1.5">
+              Địa chỉ Email <span className="text-[#C84B24]">*</span>
             </label>
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+              className="w-full px-4 py-2.5 border border-[#E5DFD2] bg-[#FBF9F5]/60 rounded-2xl text-[#1A1D1A] text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3B24] focus:border-[#0B3B24]"
               placeholder="name@example.com"
             />
           </div>
 
           {mode !== 'forgot' && (
             <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider">
-                  Mật khẩu <span className="text-red-500">*</span>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-[11px] font-semibold text-[#5F665E] uppercase tracking-wider">
+                  Mật khẩu <span className="text-[#C84B24]">*</span>
                 </label>
                 {mode === 'login' && (
                   <button
@@ -447,7 +447,7 @@ export function AuthPage() {
                       setError('');
                       setSuccessMsg('');
                     }}
-                    className="text-xs text-orange-600 hover:text-orange-700 font-semibold"
+                    className="text-xs text-[#0B3B24] hover:text-[#072A19] font-semibold"
                   >
                     Quên mật khẩu?
                   </button>
@@ -459,13 +459,13 @@ export function AuthPage() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-3.5 py-2.5 pr-10 border border-gray-300 rounded-xl text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  className="w-full px-4 py-2.5 pr-10 border border-[#E5DFD2] bg-[#FBF9F5]/60 rounded-2xl text-[#1A1D1A] text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3B24] focus:border-[#0B3B24]"
                   placeholder="Tối thiểu 6 ký tự"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 text-sm"
+                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#5F665E] hover:text-[#1A1D1A] text-sm"
                   tabIndex={-1}
                 >
                   {showPassword ? '🙈' : '👁️'}
@@ -476,15 +476,15 @@ export function AuthPage() {
 
           {mode === 'register' && (
             <div>
-              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                Xác nhận mật khẩu <span className="text-red-500">*</span>
+              <label className="block text-[11px] font-semibold text-[#5F665E] uppercase tracking-wider mb-1.5">
+                Xác nhận mật khẩu <span className="text-[#C84B24]">*</span>
               </label>
               <input
                 type={showPassword ? 'text' : 'password'}
                 required
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+                className="w-full px-4 py-2.5 border border-[#E5DFD2] bg-[#FBF9F5]/60 rounded-2xl text-[#1A1D1A] text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3B24] focus:border-[#0B3B24]"
                 placeholder="Nhập lại mật khẩu vừa đặt"
               />
             </div>
@@ -493,7 +493,7 @@ export function AuthPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 px-4 rounded-xl text-white font-bold bg-orange-600 hover:bg-orange-700 transition focus:outline-none focus:ring-2 focus:ring-orange-500 disabled:opacity-50 text-sm shadow-sm mt-3"
+            className="w-full py-3.5 px-5 rounded-full text-[#FBF9F5] font-semibold bg-[#0B3B24] hover:bg-[#072A19] transition focus:outline-none focus:ring-2 focus:ring-[#0B3B24] disabled:opacity-50 text-sm mt-3"
           >
             {loading
               ? 'Đang xử lý...'
@@ -505,7 +505,7 @@ export function AuthPage() {
           </button>
         </form>
 
-        <div className="text-center pt-2 border-t border-gray-100">
+        <div className="text-center pt-3 border-t border-[#E5DFD2]">
           {mode === 'forgot' ? (
             <button
               onClick={() => {
@@ -513,7 +513,7 @@ export function AuthPage() {
                 setError('');
                 setSuccessMsg('');
               }}
-              className="text-xs text-gray-600 hover:text-orange-600 font-semibold"
+              className="text-xs text-[#5F665E] hover:text-[#0B3B24] font-semibold"
             >
               ← Quay lại Đăng nhập
             </button>
@@ -524,7 +524,7 @@ export function AuthPage() {
                 setError('');
                 setSuccessMsg('');
               }}
-              className="text-xs text-orange-600 hover:text-orange-700 font-semibold"
+              className="text-xs text-[#0B3B24] hover:text-[#072A19] font-semibold"
             >
               {mode === 'login'
                 ? 'Chưa có tài khoản? Đăng ký ngay để lưu khẩu vị'

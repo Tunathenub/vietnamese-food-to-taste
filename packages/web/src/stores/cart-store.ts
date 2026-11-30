@@ -4,6 +4,9 @@ import type { CartItem } from '@vft/shared';
 
 interface CartState {
   items: CartItem[];
+  isDrawerOpen: boolean;
+  openDrawer: () => void;
+  closeDrawer: () => void;
   addItem: (item: CartItem) => void;
   removeItem: (index: number) => void;
   updateQuantity: (index: number, quantity: number) => void;
@@ -15,6 +18,9 @@ export const useCartStore = create<CartState>()(
   persist(
     (set, get) => ({
       items: [],
+      isDrawerOpen: false,
+      openDrawer: () => set({ isDrawerOpen: true }),
+      closeDrawer: () => set({ isDrawerOpen: false }),
       addItem: (item) => set((state) => ({ items: [...state.items, item] })),
       removeItem: (index) =>
         set((state) => ({ items: state.items.filter((_, i) => i !== index) })),
@@ -27,6 +33,9 @@ export const useCartStore = create<CartState>()(
       clearCart: () => set({ items: [] }),
       totalItems: () => get().items.reduce((sum, item) => sum + item.quantity, 0),
     }),
-    { name: 'vft-cart' },
+    {
+      name: 'vft-cart',
+      partialize: (state) => ({ items: state.items }),
+    },
   ),
 );

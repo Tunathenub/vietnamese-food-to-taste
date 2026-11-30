@@ -59,38 +59,40 @@ export function ResetPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8 bg-white p-8 rounded-xl shadow-md">
-        <div>
-          <div className="flex justify-center text-4xl mb-2">🔐</div>
-          <h2 className="text-center text-2xl font-extrabold text-gray-900">
+    <div className="min-h-screen flex items-center justify-center bg-[#FBF9F5] py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-md w-full space-y-6 bg-white p-8 sm:p-10 rounded-3xl border border-[#E5DFD2]">
+        <div className="text-center">
+          <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E8F0E8] border border-[#CFE0D1] text-3xl mb-3">
+            🔐
+          </div>
+          <h2 className="font-serif-editorial text-2xl sm:text-3xl font-medium text-[#1A1D1A]">
             Đặt lại mật khẩu mới
           </h2>
-          <p className="mt-2 text-center text-sm text-gray-600">
+          <p className="mt-2 text-sm text-[#5F665E]">
             Nhập mật khẩu mới an toàn cho tài khoản của bạn
           </p>
         </div>
 
         {error && (
-          <div className="text-red-600 text-sm bg-red-50 p-3 rounded-lg border border-red-200">
+          <div className="text-[#C84B24] text-sm bg-[#C84B24]/8 p-3.5 rounded-2xl border border-[#C84B24]/25">
             ⚠️ {error}
           </div>
         )}
 
         {success && (
-          <div className="text-green-700 text-sm bg-green-50 p-4 rounded-lg border border-green-200 text-center font-medium">
+          <div className="text-[#0B3B24] text-sm bg-[#E8F0E8] p-4 rounded-2xl border border-[#CFE0D1] text-center font-medium">
             ✅ Đặt lại mật khẩu thành công! Đang chuyển hướng về trang chủ...
           </div>
         )}
 
         {!token ? (
           <div className="text-center space-y-4">
-            <p className="text-red-500 text-sm">
+            <p className="text-[#C84B24] text-sm">
               Không tìm thấy token hợp lệ trên URL. Vui lòng yêu cầu lại liên kết quên mật khẩu.
             </p>
             <Link
               to="/auth"
-              className="inline-block font-semibold text-orange-600 hover:text-orange-700"
+              className="inline-flex items-center justify-center rounded-full bg-[#0B3B24] px-6 py-2.5 text-xs font-semibold text-[#FBF9F5] hover:bg-[#072A19] transition"
             >
               ← Quay lại trang đăng nhập
             </Link>
@@ -98,7 +100,7 @@ export function ResetPasswordPage() {
         ) : !success && (
           <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
             <div>
-              <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-semibold text-[#5F665E] uppercase tracking-wider mb-1.5">
                 Mật khẩu mới
               </label>
               <input
@@ -107,12 +109,12 @@ export function ResetPasswordPage() {
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Tối thiểu 6 ký tự"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm"
+                className="w-full px-4 py-2.5 border border-[#E5DFD2] bg-[#FBF9F5]/60 rounded-2xl text-[#1A1D1A] focus:outline-none focus:ring-2 focus:ring-[#0B3B24] focus:border-[#0B3B24] text-sm"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-semibold text-[#5F665E] uppercase tracking-wider mb-1.5">
                 Xác nhận mật khẩu mới
               </label>
               <input
@@ -121,14 +123,14 @@ export function ResetPasswordPage() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Nhập lại mật khẩu mới"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm"
+                className="w-full px-4 py-2.5 border border-[#E5DFD2] bg-[#FBF9F5]/60 rounded-2xl text-[#1A1D1A] focus:outline-none focus:ring-2 focus:ring-[#0B3B24] focus:border-[#0B3B24] text-sm"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 px-4 rounded-lg text-white font-semibold bg-orange-600 hover:bg-orange-700 transition focus:outline-none focus:ring-2 focus:ring-orange-500 disabled:opacity-50 text-sm shadow-sm"
+              className="w-full py-3 px-5 rounded-full text-[#FBF9F5] font-semibold bg-[#0B3B24] hover:bg-[#072A19] transition focus:outline-none focus:ring-2 focus:ring-[#0B3B24] disabled:opacity-50 text-sm"
             >
               {loading ? 'Đang cập nhật...' : 'Xác nhận đặt lại mật khẩu'}
             </button>
@@ -136,7 +138,7 @@ export function ResetPasswordPage() {
             <div className="text-center pt-2">
               <Link
                 to="/auth"
-                className="text-xs font-medium text-gray-500 hover:text-orange-600"
+                className="text-xs font-semibold text-[#5F665E] hover:text-[#0B3B24]"
               >
                 ← Quay lại đăng nhập
               </Link>

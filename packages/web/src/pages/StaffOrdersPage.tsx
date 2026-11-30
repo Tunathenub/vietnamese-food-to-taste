@@ -251,32 +251,32 @@ export function StaffOrdersPage() {
     : orders.filter((o) => o.status === activeFilter);
 
   return (
-    <div className="min-h-screen bg-slate-900 text-slate-100">
+    <div className="min-h-screen bg-[#0B1410] text-[#FBF9F5]">
       {/* Top Header Bar */}
-      <div className="border-b border-slate-800 bg-slate-950/80 backdrop-blur px-4 py-4 sm:px-8">
+      <div className="border-b border-[#1F3428] bg-[#0F1B15]/90 backdrop-blur px-4 py-4 sm:px-8">
         <div className="mx-auto max-w-7xl flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-3">
               <span className="text-2xl">👨‍🍳</span>
-              <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white">
-                Bếp & Quản trị Đơn Hàng <span className="text-orange-500 text-xs font-semibold px-2 py-0.5 rounded bg-orange-950/80 border border-orange-800/60 ml-2">Kitchen Portal</span>
+              <h1 className="font-serif-editorial text-2xl sm:text-3xl font-medium tracking-tight text-[#FBF9F5]">
+                Bếp & Quản trị Đơn Hàng <span className="font-sans text-[#D4F06D] text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#162D20] border border-[#2C563E] ml-2">Kitchen Portal</span>
               </h1>
             </div>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-xs text-[#9AB3A4] mt-1">
               Theo dõi đơn hàng, tiếp nhận chỉ dẫn bếp (Kitchen Instructions) và điều phối trạng thái chế biến
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             {/* View Switcher Tabs */}
-            <div className="flex rounded-xl bg-slate-800/80 p-1 border border-slate-700/60">
-              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-orange-600 text-white shadow-sm">
+            <div className="flex rounded-full bg-[#13221A] p-1 border border-[#243D2F]">
+              <span className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-[#D4F06D] text-[#0B3B24] shadow-xs">
                 <span>📋</span>
                 <span>Bếp & KDS</span>
               </span>
               <Link
                 to="/staff/analytics"
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition"
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold text-[#9AB3A4] hover:text-[#FBF9F5] transition"
               >
                 <span>📊</span>
                 <span>Phân tích</span>
@@ -285,18 +285,18 @@ export function StaffOrdersPage() {
 
             {/* Real-time SSE Connection Status */}
             {isConnected ? (
-              <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-400 bg-emerald-950/80 px-2.5 py-1 rounded-lg border border-emerald-800">
-                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="flex items-center gap-1.5 text-xs font-semibold text-[#D4F06D] bg-[#142B1F] px-3 py-1 rounded-full border border-[#2A533C]">
+                <span className="h-2 w-2 rounded-full bg-[#D4F06D] animate-pulse" />
                 KDS Trực tiếp
               </span>
             ) : (
-              <span className="flex items-center gap-1.5 text-xs font-medium text-slate-400 bg-slate-800/80 px-2.5 py-1 rounded-lg border border-slate-700">
-                <span className="h-2 w-2 rounded-full bg-slate-500" />
+              <span className="flex items-center gap-1.5 text-xs font-medium text-[#9AB3A4] bg-[#13221A] px-3 py-1 rounded-full border border-[#243D2F]">
+                <span className="h-2 w-2 rounded-full bg-[#5F7668]" />
                 {isConnecting ? 'Đang kết nối...' : 'Ngoại tuyến'}
               </span>
             )}
 
-            <span className="text-xs text-slate-400 hidden sm:inline">
+            <span className="text-xs text-[#8DA597] hidden sm:inline">
               Cập nhật: {lastRefreshed.toLocaleTimeString('vi-VN')}
             </span>
 
@@ -306,7 +306,7 @@ export function StaffOrdersPage() {
                 setRecentAlertBanner('🔔 Đã kích hoạt & thử chuông thông báo bếp!');
                 setTimeout(() => setRecentAlertBanner(null), 3000);
               }}
-              className="flex items-center gap-1.5 rounded-lg bg-emerald-950/70 hover:bg-emerald-900/90 px-3 py-2 text-xs font-bold text-emerald-300 border border-emerald-700/60 transition shadow-sm"
+              className="flex items-center gap-1.5 rounded-full bg-[#162D20] hover:bg-[#1E3B2B] px-3.5 py-2 text-xs font-bold text-[#D4F06D] border border-[#2C563E] transition shadow-xs cursor-pointer"
               title="Bấm để kích hoạt quyền phát âm thanh & thử chuông bếp"
             >
               🔔 Thử chuông
@@ -314,7 +314,7 @@ export function StaffOrdersPage() {
 
             <button
               onClick={() => fetchOrders()}
-              className="flex items-center gap-2 rounded-lg bg-slate-800 hover:bg-slate-700 px-3.5 py-2 text-xs font-bold text-slate-200 border border-slate-700 transition"
+              className="flex items-center gap-2 rounded-full bg-[#13221A] hover:bg-[#1B2F24] px-3.5 py-2 text-xs font-bold text-[#E8F0E8] border border-[#243D2F] transition cursor-pointer"
             >
               🔄 Làm mới
             </button>
@@ -324,18 +324,18 @@ export function StaffOrdersPage() {
 
       {/* Real-time Alert Banner */}
       {recentAlertBanner && (
-        <div className="bg-gradient-to-r from-orange-600 via-amber-600 to-orange-500 text-white px-4 py-3 shadow-lg border-b border-orange-400/30 animate-in slide-in-from-top duration-300">
+        <div className="bg-[#0B3B24] text-[#FBF9F5] px-4 py-3 shadow-lg border-b border-[#D4F06D]/30 animate-in slide-in-from-top duration-300">
           <div className="mx-auto max-w-7xl flex items-center justify-between">
             <div className="flex items-center gap-3 text-sm font-bold">
               <span className="flex h-3 w-3 relative">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
-                <span className="relative inline-flex rounded-full h-3 w-3 bg-white" />
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#D4F06D] opacity-75" />
+                <span className="relative inline-flex rounded-full h-3 w-3 bg-[#D4F06D]" />
               </span>
               <span>{recentAlertBanner}</span>
             </div>
             <button
               onClick={() => setRecentAlertBanner(null)}
-              className="text-xs bg-white/20 hover:bg-white/30 text-white font-bold px-2.5 py-1 rounded-md transition"
+              className="text-xs bg-white/15 hover:bg-white/25 text-[#FBF9F5] font-bold px-3 py-1 rounded-full transition cursor-pointer"
             >
               Đóng ✕
             </button>
@@ -346,7 +346,7 @@ export function StaffOrdersPage() {
       {/* Main Content Area */}
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-8">
         {/* Status Filter Chips */}
-        <div className="flex flex-wrap items-center gap-2 pb-6 border-b border-slate-800">
+        <div className="flex flex-wrap items-center gap-2 pb-6 border-b border-[#1F3428]">
           {STATUS_FILTERS.map((f) => {
             const isActive = activeFilter === f.key;
             const count = f.key === 'ALL'
@@ -357,15 +357,15 @@ export function StaffOrdersPage() {
               <button
                 key={f.key}
                 onClick={() => setActiveFilter(f.key)}
-                className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
+                className={`flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition cursor-pointer ${
                   isActive
-                    ? 'bg-orange-600 text-white shadow-lg shadow-orange-900/40 ring-2 ring-orange-400/30'
-                    : 'bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-700/60'
+                    ? 'bg-[#D4F06D] text-[#0B3B24] font-extrabold shadow-sm'
+                    : 'bg-[#13221A] text-[#C8D7CE] hover:bg-[#1B2F24] hover:text-white border border-[#243D2F]'
                 }`}
               >
                 <span>{f.label}</span>
-                <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${
-                  isActive ? 'bg-orange-800 text-white' : 'bg-slate-900 text-slate-400'
+                <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono ${
+                  isActive ? 'bg-[#0B3B24] text-[#D4F06D]' : 'bg-[#0B1410] text-[#8DA597]'
                 }`}>
                   {count}
                 </span>
@@ -376,15 +376,15 @@ export function StaffOrdersPage() {
 
         {/* Orders Grid / List */}
         {loading && orders.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-slate-400">
-            <div className="h-8 w-8 animate-spin rounded-full border-2 border-orange-500 border-t-transparent mb-3" />
+          <div className="flex flex-col items-center justify-center py-20 text-[#9AB3A4]">
+            <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#D4F06D] border-t-transparent mb-3" />
             <p className="text-sm">Đang tải danh sách đơn...</p>
           </div>
         ) : filteredOrders.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-800 p-12 text-center text-slate-400 my-8">
+          <div className="rounded-3xl border border-dashed border-[#243D2F] bg-[#101C15] p-12 text-center text-[#9AB3A4] my-8">
             <p className="text-4xl mb-3">🍽️</p>
-            <p className="text-base font-semibold text-slate-200">Không có đơn hàng nào ở trạng thái này</p>
-            <p className="text-xs text-slate-500 mt-1">Đơn hàng mới từ khách sẽ tự động hiển thị tại đây.</p>
+            <p className="text-base font-semibold text-[#FBF9F5]">Không có đơn hàng nào ở trạng thái này</p>
+            <p className="text-xs text-[#8DA597] mt-1">Đơn hàng mới từ khách sẽ tự động hiển thị tại đây.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 my-6">
@@ -394,72 +394,72 @@ export function StaffOrdersPage() {
               return (
                 <div
                   key={order.id}
-                  className={`rounded-2xl border p-5 shadow-lg transition-all duration-500 flex flex-col justify-between ${
+                  className={`rounded-3xl border p-5 shadow-lg transition-all duration-500 flex flex-col justify-between overflow-hidden ${
                     isNewlyArrived
-                      ? 'border-orange-500 bg-slate-950 ring-2 ring-orange-500/50 shadow-orange-950/50'
-                      : 'border-slate-800 bg-slate-950/70 hover:border-slate-700'
+                      ? 'border-[#D4F06D] bg-[#101E17] ring-2 ring-[#D4F06D]/30'
+                      : 'border-[#1F3428] bg-[#101C15] hover:border-[#2F4E3C]'
                   }`}
                 >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-bold text-orange-400 bg-orange-950/60 px-2 py-0.5 rounded border border-orange-900/80">
+                  <div className="min-w-0">
+                    <div className="flex items-start justify-between gap-2 mb-3">
+                      <div className="flex items-center gap-2 min-w-0 shrink">
+                        <span className="font-mono text-[11px] font-bold text-[#D4F06D] bg-[#162D20] px-2.5 py-0.5 rounded-full border border-[#2C563E] truncate max-w-[160px]" title={order.orderNumber}>
                           {order.orderNumber}
                         </span>
 
                         {/* Visual Alert Badge for newly arrived orders */}
                         {isNewlyArrived && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wide bg-red-600 text-white animate-pulse shadow">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wide bg-[#C84B24] text-[#FBF9F5] animate-pulse shadow shrink-0">
                             🔔 Mới
                           </span>
                         )}
                       </div>
 
-                      {getStatusBadge(order.status)}
+                      <div className="shrink-0">{getStatusBadge(order.status)}</div>
                     </div>
 
                     <div className="mb-4">
-                      <div className="text-base font-bold text-white flex items-center justify-between">
-                        <span>{order.customerName}</span>
-                        <span className="text-xs font-normal text-slate-400">
+                      <div className="text-sm font-bold text-[#FBF9F5] flex items-center justify-between gap-2">
+                        <span className="truncate min-w-0">{order.customerName}</span>
+                        <span className="text-xs font-normal text-[#9AB3A4] shrink-0 whitespace-nowrap">
                           {order.fulfillmentType === 'DELIVERY' ? '🛵 Giao hàng' : '🛍️ Lấy tại quán'}
                         </span>
                       </div>
                       {order.customerPhone && (
-                        <div className="text-xs text-slate-400 mt-0.5 flex items-center justify-between">
-                          <span>📞 {order.customerDialCode ? `${order.customerDialCode} ` : ''}{order.customerPhone}</span>
+                        <div className="text-xs text-[#9AB3A4] mt-0.5 flex items-center justify-between">
+                          <span className="truncate min-w-0">📞 {order.customerDialCode ? `${order.customerDialCode} ` : ''}{order.customerPhone}</span>
                           {order.preferredContactChannel === 'WHATSAPP' && (
-                            <span className="text-[10px] font-bold text-emerald-400 bg-emerald-950/80 px-1.5 py-0.5 rounded border border-emerald-900">
+                            <span className="text-[10px] font-bold text-[#D4F06D] bg-[#162D20] px-2 py-0.5 rounded-full border border-[#2C563E] shrink-0">
                               💬 WhatsApp
                             </span>
                           )}
                         </div>
                       )}
                       {(order.hotelOrBuildingName || order.roomOrFloorNumber) && (
-                        <div className="text-[11px] text-amber-300 mt-1 font-medium bg-amber-950/40 px-2 py-0.5 rounded border border-amber-900/40">
+                        <div className="text-[11px] text-[#F3EFE6] mt-1.5 font-medium bg-[#182B20] px-2.5 py-1 rounded-xl border border-[#2A4736] truncate">
                           🏨 {order.hotelOrBuildingName}{order.roomOrFloorNumber ? ` - ${order.roomOrFloorNumber}` : ''}
                         </div>
                       )}
                       {order.deliveryAddress && (
-                        <div className="text-xs text-slate-400 mt-1 line-clamp-1">📍 {order.deliveryAddress}</div>
+                        <div className="text-xs text-[#9AB3A4] mt-1.5 truncate">📍 {order.deliveryAddress}</div>
                       )}
                     </div>
 
-                    <div className="flex items-center justify-between py-2 border-t border-slate-800/80 text-xs text-slate-300">
+                    <div className="flex items-center justify-between py-2.5 border-t border-[#1F3428] text-xs text-[#C8D7CE]">
                       <span>Số lượng món: <strong>{order.itemCount} món</strong></span>
-                      <span className="font-extrabold text-orange-400 text-sm">
+                      <span className="font-extrabold text-[#D4F06D] text-sm">
                         {order.total.toLocaleString('vi-VN')} {order.currency}
                       </span>
                     </div>
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
-                    <span className="text-[11px] text-slate-500">
+                  <div className="mt-4 pt-3 border-t border-[#1F3428] flex items-center justify-between">
+                    <span className="text-[11px] text-[#8DA597]">
                       {new Date(order.createdAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}
                     </span>
                     <Link
                       to={`/staff/orders/${order.orderNumber}`}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-orange-600 hover:bg-orange-500 px-3 py-1.5 text-xs font-bold text-white shadow transition"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#D4F06D] hover:bg-[#C6E558] px-4 py-1.5 text-xs font-extrabold text-[#0B3B24] shadow-xs transition"
                     >
                       Xem chi tiết bếp →
                     </Link>
