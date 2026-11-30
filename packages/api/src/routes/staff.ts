@@ -10,6 +10,14 @@ import { demoOrderStore } from '../services/demo-orders.js';
 export const staffRoutes: Router = Router();
 staffRoutes.use(requireRole('STAFF', 'ADMIN'));
 
+const resolveDisplayPhone = (phone?: string | null, hashFallback?: string | null): string => {
+  if (phone && phone.trim()) return phone.trim();
+  if (hashFallback && !/^[a-f0-9]{64}$/i.test(hashFallback.trim())) {
+    return hashFallback.trim();
+  }
+  return '';
+};
+
 const ALLOWED_TRANSITIONS: Record<string, string[]> = {
   PENDING: ['CONFIRMED', 'CANCELLED'],
   CONFIRMED: ['PREPARING', 'CANCELLED'],
@@ -47,7 +55,7 @@ staffRoutes.get('/orders', async (req, res, next) => {
         paymentStatus: o.paymentStatus,
         fulfillmentType: o.fulfillmentType,
         customerName: o.customerName,
-        customerPhone: o.customerPhoneHash,
+        customerPhone: resolveDisplayPhone(o.customerPhone, o.customerPhoneHash),
         customerDialCode: o.customerDialCode,
         customerCountryCode: o.customerCountryCode,
         preferredContactChannel: o.preferredContactChannel,
@@ -210,9 +218,10 @@ staffRoutes.get('/orders/:orderNumber', async (req, res, next) => {
       })),
     }));
 
+    const displayPhone = resolveDisplayPhone(order.customerPhone, order.customerPhoneHash);
     const cleanDial = (order.customerDialCode ?? '').replace(/[^0-9]/g, '');
-    const cleanPhone = (order.customerPhoneHash ?? '').replace(/[^0-9]/g, '');
-    const fullPhone = cleanDial ? `+${cleanDial}${cleanPhone}` : cleanPhone;
+    const cleanPhone = displayPhone.replace(/[^0-9]/g, '');
+    const fullPhone = cleanDial && cleanPhone ? `+${cleanDial}${cleanPhone}` : cleanPhone;
     const whatsAppDirectUrl = (order.isWhatsAppAvailable || order.preferredContactChannel === 'WHATSAPP') && fullPhone
       ? `https://wa.me/${cleanDial}${cleanPhone}`
       : null;
@@ -230,7 +239,7 @@ staffRoutes.get('/orders/:orderNumber', async (req, res, next) => {
         total: Number(order.total),
         currency: order.currency,
         customerName: order.customerName,
-        customerPhone: order.customerPhoneHash,
+        customerPhone: displayPhone,
         customerDialCode: order.customerDialCode,
         customerCountryCode: order.customerCountryCode,
         preferredContactChannel: order.preferredContactChannel,

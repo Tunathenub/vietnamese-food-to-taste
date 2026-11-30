@@ -199,6 +199,7 @@ export function useOrderEvents(
   const fallbackPollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const consecutiveErrorsRef = useRef(0);
   const isManuallyClosedRef = useRef(false);
+  const connectRef = useRef<() => void>(() => {});
 
   const cleanupConnection = useCallback(() => {
     if (eventSourceRef.current) {
@@ -306,7 +307,7 @@ export function useOrderEvents(
           setReconnectCount((c) => c + 1);
 
           reconnectTimeoutRef.current = setTimeout(() => {
-            connect();
+            connectRef.current();
           }, delay);
         }
       };
@@ -318,6 +319,10 @@ export function useOrderEvents(
       setError(err instanceof Error ? err : new Error(String(err)));
     }
   }, [enabled, sseUrl, cleanupConnection, initialReconnectDelay, maxReconnectDelay]);
+
+  useEffect(() => {
+    connectRef.current = connect;
+  }, [connect]);
 
   // Establish SSE connection
   useEffect(() => {

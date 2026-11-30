@@ -111,6 +111,22 @@ async function main() {
         oil_richness: 1,
       },
     },
+    {
+      code: 'FR_BALANCED',
+      name: 'Khẩu vị Pháp cân bằng (French Balanced)',
+      type: TasteProfileType.COUNTRY,
+      countryCode: 'FR',
+      dialCode: '+33',
+      description: 'Ít cay, vị chua ngọt hài hòa, thảo mộc tươi thanh lịch và độ béo vừa phải.',
+      defaults: {
+        spice_level: 1,
+        sweetness: 2,
+        sourness: 2,
+        fish_sauce_intensity: 2,
+        herb_intensity: 3,
+        oil_richness: 2,
+      },
+    },
   ];
 
   const profileMap = new Map<string, string>();
@@ -156,33 +172,148 @@ async function main() {
     }
   }
 
+  // ── Allergens & Dietary Tags ──
+  const allergensData = [
+    { code: 'PEANUT', name: 'Đậu phộng (Peanut)' },
+    { code: 'SHELLFISH', name: 'Hải sản có vỏ / Tôm cua (Shellfish)' },
+    { code: 'GLUTEN', name: 'Gluten (Lúa mì / Bánh mì)' },
+    { code: 'EGG', name: 'Trứng (Egg)' },
+    { code: 'SOY', name: 'Đậu nành (Soy)' },
+    { code: 'FISH', name: 'Cá / Nước mắm (Fish)' },
+    { code: 'DAIRY', name: 'Sữa / Bơ sữa (Dairy)' },
+  ];
+
+  const allergenMap = new Map<string, string>();
+  for (const a of allergensData) {
+    const record = await prisma.allergen.upsert({
+      where: { code: a.code },
+      update: a,
+      create: a,
+    });
+    allergenMap.set(a.code, record.id);
+  }
+
+  const dietaryTagsData = [
+    { code: 'VEGETARIAN', name: 'Ăn chay (Vegetarian)' },
+    { code: 'VEGAN_OPTION', name: 'Tùy chọn thuần chay (Vegan Option)' },
+    { code: 'GLUTEN_FREE_OPTION', name: 'Tùy chọn không Gluten (Gluten-Free Option)' },
+    { code: 'DAIRY_FREE', name: 'Không sữa (Dairy-Free)' },
+  ];
+
+  const dietaryTagMap = new Map<string, string>();
+  for (const dt of dietaryTagsData) {
+    const record = await prisma.dietaryTag.upsert({
+      where: { code: dt.code },
+      update: dt,
+      create: dt,
+    });
+    dietaryTagMap.set(dt.code, record.id);
+  }
+
   // ── Ingredients ──
-  const ingredientsData = [
+  const ingredientsData: Array<{
+    code: string;
+    name: string;
+    category: string;
+    allergens?: string[];
+    dietaryTags?: string[];
+  }> = [
     { code: 'BEEF_SLICES', name: 'Thịt bò tươi', category: 'MEAT' },
     { code: 'PORK_GRILLED', name: 'Thịt nướng chả', category: 'MEAT' },
     { code: 'PORK_BELLY', name: 'Thịt heo quay / ba chỉ', category: 'MEAT' },
-    { code: 'TOFU', name: 'Đậu phụ chiên', category: 'VEGETARIAN' },
+    { code: 'PORK_SAUSAGE', name: 'Chả lụa / Chả Huế', category: 'MEAT' },
+    { code: 'PORK_CHOP', name: 'Sườn cốt lết nướng mật ong', category: 'MEAT' },
+    { code: 'SHRIMP', name: 'Tôm tươi hấp', category: 'SEAFOOD', allergens: ['SHELLFISH'] },
+    { code: 'CHICKEN', name: 'Thịt gà nướng / luộc', category: 'MEAT' },
+    { code: 'TOFU', name: 'Đậu phụ chiên', category: 'VEGETARIAN', allergens: ['SOY'], dietaryTags: ['VEGETARIAN', 'VEGAN_OPTION', 'DAIRY_FREE'] },
+    { code: 'MUSHROOMS', name: 'Nấm đùi gà & nấm hương', category: 'VEGETABLE', dietaryTags: ['VEGETARIAN', 'VEGAN_OPTION', 'DAIRY_FREE'] },
+    { code: 'FRIED_EGG', name: 'Trứng ốp la / chả trứng', category: 'EGG', allergens: ['EGG'] },
+    { code: 'RICE_NOODLES', name: 'Bánh phở tươi', category: 'CARB', dietaryTags: ['GLUTEN_FREE_OPTION', 'DAIRY_FREE'] },
+    { code: 'THICK_RICE_NOODLES', name: 'Sợi bún bò to', category: 'CARB', dietaryTags: ['GLUTEN_FREE_OPTION', 'DAIRY_FREE'] },
+    { code: 'RICE_VERMICELLI', name: 'Bún tươi', category: 'CARB', dietaryTags: ['GLUTEN_FREE_OPTION', 'DAIRY_FREE'] },
+    { code: 'BROKEN_RICE', name: 'Cơm tấm gạo thơm', category: 'CARB', dietaryTags: ['GLUTEN_FREE_OPTION', 'DAIRY_FREE'] },
+    { code: 'BAGUETTE', name: 'Bánh mì vỏ giòn', category: 'CARB', allergens: ['GLUTEN'] },
+    { code: 'RICE_PAPER', name: 'Bánh tráng dẻo', category: 'CARB', dietaryTags: ['GLUTEN_FREE_OPTION', 'DAIRY_FREE'] },
+    { code: 'RICE_FLOUR_BATTER', name: 'Bột gạo pha nghệ giòn', category: 'CARB', dietaryTags: ['GLUTEN_FREE_OPTION', 'DAIRY_FREE'] },
+    { code: 'GLUTEN_FREE_NOODLES', name: 'Bánh phở không Gluten', category: 'CARB', dietaryTags: ['GLUTEN_FREE_OPTION', 'DAIRY_FREE'] },
+    { code: 'BEEF_BROTH', name: 'Nước dùng xương bò hầm 12h', category: 'BROTH' },
+    { code: 'SPICY_BEEF_BROTH', name: 'Nước dùng bò cay hương sả', category: 'BROTH', allergens: ['SHELLFISH', 'FISH'] },
+    { code: 'VEGETABLE_BROTH', name: 'Nước dùng rau củ thanh ngọt', category: 'BROTH', dietaryTags: ['VEGETARIAN', 'VEGAN_OPTION', 'GLUTEN_FREE_OPTION', 'DAIRY_FREE'] },
     { code: 'FRESH_CHILI', name: 'Ớt tươi thái lát', category: 'SPICE' },
     { code: 'CHILI_SAUCE', name: 'Tương ớt truyền thống', category: 'SAUCE' },
-    { code: 'FISH_SAUCE', name: 'Nước mắm truyền thống', category: 'SAUCE' },
+    { code: 'CHILI_OIL', name: 'Sa tế ớt chưng dầu sả', category: 'SAUCE' },
+    { code: 'FISH_SAUCE', name: 'Nước mắm truyền thống', category: 'SAUCE', allergens: ['FISH'] },
+    { code: 'DIPPING_SAUCE', name: 'Nước chấm chua ngọt pha sẵn', category: 'SAUCE', allergens: ['FISH'] },
+    { code: 'SOY_DIPPING_SAUCE', name: 'Nước tương chay thảo mộc', category: 'SAUCE', allergens: ['SOY', 'GLUTEN'], dietaryTags: ['VEGETARIAN', 'VEGAN_OPTION', 'DAIRY_FREE'] },
+    { code: 'PEANUT_SAUCE', name: 'Sốt tương đậu phộng béo bùi', category: 'SAUCE', allergens: ['PEANUT'] },
+    { code: 'MAYONNAISE', name: 'Sốt Mayonnaise béo ngậy', category: 'SAUCE', allergens: ['EGG', 'DAIRY'] },
+    { code: 'VEGAN_MAYONNAISE', name: 'Sốt Mayonnaise thuần chay', category: 'SAUCE', allergens: ['SOY'], dietaryTags: ['VEGETARIAN', 'VEGAN_OPTION', 'DAIRY_FREE'] },
+    { code: 'PORK_PATE', name: 'Pate gan truyền thống', category: 'MEAT', allergens: ['GLUTEN', 'DAIRY'] },
+    { code: 'MUSHROOM_PATE', name: 'Pate nấm chay', category: 'VEGETARIAN', dietaryTags: ['VEGETARIAN', 'VEGAN_OPTION', 'DAIRY_FREE'] },
+    { code: 'SCALLION_OIL', name: 'Mỡ hành thơm', category: 'SAUCE' },
     { code: 'THAI_BASIL', name: 'Húng quế', category: 'HERB' },
     { code: 'CILANTRO', name: 'Ngò gai & rau mùi', category: 'HERB' },
+    { code: 'MINT', name: 'Rau bạc hà / húng lũi', category: 'HERB' },
+    { code: 'SPRING_ONION', name: 'Hành hoa', category: 'HERB' },
+    { code: 'FRESH_HERBS', name: 'Rau sống & rau thơm tổng hợp', category: 'HERB' },
     { code: 'BEAN_SPROUTS', name: 'Giá đỗ', category: 'VEGETABLE' },
+    { code: 'CUCUMBER', name: 'Dưa chuột tươi', category: 'VEGETABLE' },
+    { code: 'ONION', name: 'Hành tây thái mỏng', category: 'VEGETABLE' },
     { code: 'LIME', name: 'Chanh tươi', category: 'FRUIT' },
     { code: 'GARLIC_PICKLED', name: 'Tỏi ngâm giấm', category: 'PICKLE' },
+    { code: 'PICKLED_VEGETABLES', name: 'Đồ chua cà rốt củ cải', category: 'PICKLE' },
   ];
 
   const ingredientMap = new Map<string, string>();
   for (const ing of ingredientsData) {
+    const { allergens = [], dietaryTags = [], ...ingFields } = ing;
     const record = await prisma.ingredient.upsert({
-      where: { code: ing.code },
-      update: ing,
-      create: ing,
+      where: { code: ingFields.code },
+      update: ingFields,
+      create: ingFields,
     });
-    ingredientMap.set(ing.code, record.id);
+    ingredientMap.set(ingFields.code, record.id);
+
+    for (const allergenCode of allergens) {
+      const allergenId = allergenMap.get(allergenCode);
+      if (allergenId) {
+        await prisma.ingredientAllergen.upsert({
+          where: {
+            ingredientId_allergenId: {
+              ingredientId: record.id,
+              allergenId,
+            },
+          },
+          update: {},
+          create: {
+            ingredientId: record.id,
+            allergenId,
+          },
+        });
+      }
+    }
+
+    for (const tagCode of dietaryTags) {
+      const dietaryTagId = dietaryTagMap.get(tagCode);
+      if (dietaryTagId) {
+        await prisma.ingredientDietaryTag.upsert({
+          where: {
+            ingredientId_dietaryTagId: {
+              ingredientId: record.id,
+              dietaryTagId,
+            },
+          },
+          update: {},
+          create: {
+            ingredientId: record.id,
+            dietaryTagId,
+          },
+        });
+      }
+    }
   }
 
-  // ── Dishes ──
+  // ── Dishes (All 8 Initial MVP Dishes) ──
   const dishesData = [
     {
       slug: 'pho-bo',
@@ -208,35 +339,121 @@ async function main() {
         },
         {
           code: 'fish_sauce_intensity',
-          baseValue: 3,
+          baseValue: 1,
           minValue: 0,
-          maxValue: 5,
+          maxValue: 2,
           options: [
             { value: 0, customerLabel: 'Không mắm', customerDescription: 'Dùng muối biển thanh dịu', kitchenInstruction: 'No fish sauce', priceDelta: BigInt(0) },
-            { value: 2, customerLabel: 'Mắm nhẹ', customerDescription: 'Nêm mắm vừa phải', kitchenInstruction: 'Half fish sauce portion', priceDelta: BigInt(0) },
-            { value: 3, customerLabel: 'Chuẩn vị truyền thống', customerDescription: 'Đậm vị nước mắm cốt nhĩ', kitchenInstruction: 'Standard fish sauce', priceDelta: BigInt(0) },
-            { value: 5, customerLabel: 'Đậm đà', customerDescription: 'Thêm nước mắm cốt đậm vị', kitchenInstruction: 'Extra fish sauce', priceDelta: BigInt(0) },
+            { value: 1, customerLabel: 'Mắm nhẹ', customerDescription: 'Nêm mắm vừa phải', kitchenInstruction: 'Light fish sauce', priceDelta: BigInt(0) },
+            { value: 2, customerLabel: 'Thêm nước mắm', customerDescription: 'Phục vụ chén mắm cốt riêng', kitchenInstruction: 'Fish sauce on side', priceDelta: BigInt(0) },
           ],
         },
         {
           code: 'herb_intensity',
-          baseValue: 4,
+          baseValue: 3,
           minValue: 0,
           maxValue: 5,
           options: [
             { value: 0, customerLabel: 'Không rau thơm', customerDescription: 'Không hành hoa, ngò gai', kitchenInstruction: 'No herbs/scallions', priceDelta: BigInt(0) },
             { value: 2, customerLabel: 'Ít rau thơm', customerDescription: 'Chỉ rắc chút hành hoa', kitchenInstruction: 'Light scallions only', priceDelta: BigInt(0) },
-            { value: 4, customerLabel: 'Đầy đủ rau thơm', customerDescription: 'Hành hoa, ngò gai, húng quế chuẩn vị', kitchenInstruction: 'Full herb set', priceDelta: BigInt(0) },
+            { value: 3, customerLabel: 'Vừa đủ rau thơm', customerDescription: 'Hành hoa, rau mùi, húng quế cân bằng', kitchenInstruction: 'Standard herb set', priceDelta: BigInt(0) },
+            { value: 5, customerLabel: 'Nhiều rau thơm', customerDescription: 'Thêm đĩa rau thơm và húng quế tươi', kitchenInstruction: 'Extra herb set', priceDelta: BigInt(0) },
+          ],
+        },
+        {
+          code: 'sourness',
+          baseValue: 1,
+          minValue: 0,
+          maxValue: 3,
+          options: [
+            { value: 0, customerLabel: 'Không chanh', customerDescription: 'Giữ nguyên vị ngọt thanh của nước dùng', kitchenInstruction: 'No lime', priceDelta: BigInt(0) },
+            { value: 1, customerLabel: 'Chua nhẹ', customerDescription: '1 lát chanh tươi', kitchenInstruction: '1 lime wedge', priceDelta: BigInt(0) },
+            { value: 3, customerLabel: 'Chua thanh', customerDescription: 'Thêm 2 lát chanh tươi', kitchenInstruction: '2 lime wedges', priceDelta: BigInt(0) },
           ],
         },
       ],
       ingredients: [
         { code: 'BEEF_SLICES', role: IngredientRole.REQUIRED, defaultQty: 1, minQty: 1, maxQty: 3, unit: 'phần', priceDelta: BigInt(25000), adjustable: true },
+        { code: 'RICE_NOODLES', role: IngredientRole.REQUIRED, defaultQty: 1, minQty: 1, maxQty: 1, unit: 'phần', priceDelta: BigInt(0), adjustable: false },
+        { code: 'BEEF_BROTH', role: IngredientRole.REQUIRED, defaultQty: 1, minQty: 1, maxQty: 1, unit: 'phần', priceDelta: BigInt(0), adjustable: false },
+        { code: 'FISH_SAUCE', role: IngredientRole.OPTIONAL, defaultQty: 1, minQty: 0, maxQty: 2, unit: 'phần', priceDelta: BigInt(0), adjustable: true },
         { code: 'FRESH_CHILI', role: IngredientRole.OPTIONAL, defaultQty: 1, minQty: 0, maxQty: 3, unit: 'phần', priceDelta: BigInt(0), adjustable: true },
         { code: 'THAI_BASIL', role: IngredientRole.REMOVABLE, defaultQty: 1, minQty: 0, maxQty: 2, unit: 'đĩa', priceDelta: BigInt(0), adjustable: true },
+        { code: 'BEAN_SPROUTS', role: IngredientRole.REMOVABLE, defaultQty: 1, minQty: 0, maxQty: 2, unit: 'phần', priceDelta: BigInt(0), adjustable: true },
       ],
       substitutions: [
         { original: 'BEEF_SLICES', substitute: 'TOFU', reason: 'Tùy chọn ăn chay', priceDelta: BigInt(-10000), kitchen: 'Thay thịt bò bằng đậu phụ chiên' },
+        { original: 'BEEF_SLICES', substitute: 'MUSHROOMS', reason: 'Tùy chọn thanh đạm với nấm', priceDelta: BigInt(-5000), kitchen: 'Thay thịt bò bằng nấm đùi gà & nấm hương' },
+        { original: 'RICE_NOODLES', substitute: 'GLUTEN_FREE_NOODLES', reason: 'Không Gluten', priceDelta: BigInt(5000), kitchen: 'Dùng bánh phở kiểm định không Gluten' },
+      ],
+    },
+    {
+      slug: 'bun-bo-hue',
+      name: 'Bún Bò Huế Cố Đô',
+      shortDescription: 'Sợi bún to đậm đà trong nước dùng cay nồng hương sả, mắm ruốc và thịt bò bắp hoa.',
+      description: 'Đặc sản cố đô Huế với nước dùng ninh từ xương bò và giò heo, thơm nồng mùi sả cây, mắm ruốc Huế và sa tế ớt chưng. Ăn kèm bắp bò thái mỏng, chả Huế và rau sống thái rối.',
+      imagePath: 'https://images.unsplash.com/photo-1576577445504-6af96477db52?w=600',
+      category: 'NOODLE_SOUP',
+      basePrice: BigInt(70000),
+      prepTimeMinutes: 18,
+      tasteConfigs: [
+        {
+          code: 'spice_level',
+          baseValue: 4,
+          minValue: 1,
+          maxValue: 5,
+          options: [
+            { value: 1, customerLabel: 'Cay nhẹ (Ít sa tế)', customerDescription: 'Giảm tối đa ớt chưng, giữ vị sả thanh', kitchenInstruction: 'Minimal chili oil', priceDelta: BigInt(0) },
+            { value: 3, customerLabel: 'Cay vừa', customerDescription: 'Sa tế ớt vừa phải dễ ăn', kitchenInstruction: 'Medium chili oil', priceDelta: BigInt(0) },
+            { value: 4, customerLabel: 'Cay chuẩn Huế', customerDescription: 'Đậm đà sa tế sả ớt truyền thống', kitchenInstruction: 'Standard Hue chili oil', priceDelta: BigInt(0) },
+            { value: 5, customerLabel: 'Siêu cay', customerDescription: 'Thêm nhiều sa tế và ớt hiểm tươi', kitchenInstruction: 'Extra Hue chili saté', priceDelta: BigInt(0) },
+          ],
+        },
+        {
+          code: 'herb_intensity',
+          baseValue: 3,
+          minValue: 0,
+          maxValue: 5,
+          options: [
+            { value: 0, customerLabel: 'Không rau sống', customerDescription: 'Không hành ngò và rau ghém', kitchenInstruction: 'No herbs/banana blossom', priceDelta: BigInt(0) },
+            { value: 3, customerLabel: 'Đầy đủ rau ghém', customerDescription: 'Hoa chuối, rau muống chẻ, rau thơm', kitchenInstruction: 'Standard Hue herbs', priceDelta: BigInt(0) },
+            { value: 5, customerLabel: 'Nhiều rau thơm', customerDescription: 'Thêm đĩa rau ghém tươi lớn', kitchenInstruction: 'Extra herbs', priceDelta: BigInt(0) },
+          ],
+        },
+        {
+          code: 'fish_sauce_intensity',
+          baseValue: 3,
+          minValue: 1,
+          maxValue: 4,
+          options: [
+            { value: 1, customerLabel: 'Vị thanh nhẹ', customerDescription: 'Giảm mắm ruốc cho thực khách mới', kitchenInstruction: 'Light shrimp paste seasoning', priceDelta: BigInt(0) },
+            { value: 3, customerLabel: 'Chuẩn vị cố đô', customerDescription: 'Hài hòa hương mắm ruốc Huế', kitchenInstruction: 'Standard Hue seasoning', priceDelta: BigInt(0) },
+            { value: 4, customerLabel: 'Đậm đà', customerDescription: 'Thêm chút nước mắm ớt riêng', kitchenInstruction: 'Extra seasoning on side', priceDelta: BigInt(0) },
+          ],
+        },
+        {
+          code: 'sourness',
+          baseValue: 1,
+          minValue: 0,
+          maxValue: 3,
+          options: [
+            { value: 0, customerLabel: 'Không chanh', customerDescription: 'Không vắt chanh', kitchenInstruction: 'No lime', priceDelta: BigInt(0) },
+            { value: 1, customerLabel: 'Chua nhẹ', customerDescription: '1 lát chanh tươi', kitchenInstruction: '1 lime wedge', priceDelta: BigInt(0) },
+            { value: 3, customerLabel: 'Chua đậm', customerDescription: '2 lát chanh tươi', kitchenInstruction: '2 lime wedges', priceDelta: BigInt(0) },
+          ],
+        },
+      ],
+      ingredients: [
+        { code: 'BEEF_SLICES', role: IngredientRole.REQUIRED, defaultQty: 1, minQty: 1, maxQty: 3, unit: 'phần', priceDelta: BigInt(25000), adjustable: true },
+        { code: 'THICK_RICE_NOODLES', role: IngredientRole.REQUIRED, defaultQty: 1, minQty: 1, maxQty: 1, unit: 'phần', priceDelta: BigInt(0), adjustable: false },
+        { code: 'SPICY_BEEF_BROTH', role: IngredientRole.REQUIRED, defaultQty: 1, minQty: 1, maxQty: 1, unit: 'phần', priceDelta: BigInt(0), adjustable: false },
+        { code: 'PORK_SAUSAGE', role: IngredientRole.REMOVABLE, defaultQty: 1, minQty: 0, maxQty: 2, unit: 'phần', priceDelta: BigInt(15000), adjustable: true },
+        { code: 'CHILI_OIL', role: IngredientRole.OPTIONAL, defaultQty: 1, minQty: 0, maxQty: 3, unit: 'phần', priceDelta: BigInt(0), adjustable: true },
+        { code: 'FRESH_HERBS', role: IngredientRole.REMOVABLE, defaultQty: 1, minQty: 0, maxQty: 2, unit: 'đĩa', priceDelta: BigInt(0), adjustable: true },
+      ],
+      substitutions: [
+        { original: 'BEEF_SLICES', substitute: 'TOFU', reason: 'Tùy chọn thay thế bằng đậu phụ', priceDelta: BigInt(-10000), kitchen: 'Thay thịt bò bằng đậu phụ chiên' },
+        { original: 'PORK_SAUSAGE', substitute: 'TOFU', reason: 'Bỏ chả heo thêm đậu phụ', priceDelta: BigInt(0), kitchen: 'Bỏ chả Huế, thêm đậu phụ' },
       ],
     },
     {
@@ -268,15 +485,55 @@ async function main() {
           options: [
             { value: 1, customerLabel: 'Chua dịu', customerDescription: 'Ít giấm/chanh', kitchenInstruction: 'Mild sour', priceDelta: BigInt(0) },
             { value: 3, customerLabel: 'Chua thanh vừa miệng', customerDescription: 'Cân bằng giấm tỏi và đu đủ ngâm', kitchenInstruction: 'Standard sour', priceDelta: BigInt(0) },
+            { value: 5, customerLabel: 'Chua đậm', customerDescription: 'Thêm giấm tỏi và nộm đu đủ chua dịu', kitchenInstruction: 'Extra sour', priceDelta: BigInt(0) },
+          ],
+        },
+        {
+          code: 'fish_sauce_intensity',
+          baseValue: 4,
+          minValue: 1,
+          maxValue: 5,
+          options: [
+            { value: 1, customerLabel: 'Mắm nhẹ', customerDescription: 'Pha loãng thanh dịu', kitchenInstruction: 'Light fish sauce dipping', priceDelta: BigInt(0) },
+            { value: 4, customerLabel: 'Chuẩn vị truyền thống', customerDescription: 'Đậm vị nước mắm ấm nóng', kitchenInstruction: 'Standard dipping broth', priceDelta: BigInt(0) },
+            { value: 5, customerLabel: 'Đậm đà', customerDescription: 'Nước mắm cốt đậm vị', kitchenInstruction: 'Extra fish sauce', priceDelta: BigInt(0) },
+          ],
+        },
+        {
+          code: 'spice_level',
+          baseValue: 1,
+          minValue: 0,
+          maxValue: 5,
+          options: [
+            { value: 0, customerLabel: 'Không cay', customerDescription: 'Không dùng ớt trong nước chấm', kitchenInstruction: 'No chili', priceDelta: BigInt(0) },
+            { value: 1, customerLabel: 'Cay nhẹ', customerDescription: 'Ít ớt tươi thái lát', kitchenInstruction: 'Light chili', priceDelta: BigInt(0) },
+            { value: 3, customerLabel: 'Cay vừa', customerDescription: 'Ớt tươi băm trong nước chấm', kitchenInstruction: 'Medium chili', priceDelta: BigInt(0) },
+            { value: 5, customerLabel: 'Cay nhiều', customerDescription: 'Thêm nhiều ớt hiểm', kitchenInstruction: 'Extra hot chili', priceDelta: BigInt(0) },
+          ],
+        },
+        {
+          code: 'herb_intensity',
+          baseValue: 4,
+          minValue: 0,
+          maxValue: 5,
+          options: [
+            { value: 0, customerLabel: 'Không rau sống', customerDescription: 'Không rau kinh giới, tía tô', kitchenInstruction: 'No herbs', priceDelta: BigInt(0) },
+            { value: 2, customerLabel: 'Ít rau thơm', customerDescription: 'Chỉ xà lách giòn', kitchenInstruction: 'Lettuce only', priceDelta: BigInt(0) },
+            { value: 4, customerLabel: 'Đầy đủ rau thơm', customerDescription: 'Kinh giới, tía tô, xà lách chuẩn Hà Nội', kitchenInstruction: 'Full Hanoi herb platter', priceDelta: BigInt(0) },
+            { value: 5, customerLabel: 'Nhiều rau thơm', customerDescription: 'Thêm đĩa rau sống lớn', kitchenInstruction: 'Extra herb platter', priceDelta: BigInt(0) },
           ],
         },
       ],
       ingredients: [
         { code: 'PORK_GRILLED', role: IngredientRole.REQUIRED, defaultQty: 1, minQty: 1, maxQty: 2, unit: 'suất', priceDelta: BigInt(25000), adjustable: true },
+        { code: 'RICE_VERMICELLI', role: IngredientRole.REQUIRED, defaultQty: 1, minQty: 1, maxQty: 1, unit: 'phần', priceDelta: BigInt(0), adjustable: false },
+        { code: 'DIPPING_SAUCE', role: IngredientRole.REQUIRED, defaultQty: 1, minQty: 1, maxQty: 2, unit: 'bát', priceDelta: BigInt(0), adjustable: true },
         { code: 'FRESH_CHILI', role: IngredientRole.OPTIONAL, defaultQty: 1, minQty: 0, maxQty: 3, unit: 'đĩa', priceDelta: BigInt(0), adjustable: true },
+        { code: 'FRESH_HERBS', role: IngredientRole.REMOVABLE, defaultQty: 1, minQty: 0, maxQty: 3, unit: 'đĩa', priceDelta: BigInt(0), adjustable: true },
       ],
       substitutions: [
         { original: 'PORK_GRILLED', substitute: 'TOFU', reason: 'Tùy chọn chay', priceDelta: BigInt(-15000), kitchen: 'Thay chả nướng bằng chả đậu chiên sốt thơm' },
+        { original: 'DIPPING_SAUCE', substitute: 'SOY_DIPPING_SAUCE', reason: 'Thuần chay không nước mắm', priceDelta: BigInt(0), kitchen: 'Dùng nước tương chay thảo mộc thay nước mắm' },
       ],
     },
     {
@@ -300,13 +557,346 @@ async function main() {
             { value: 4, customerLabel: 'Cay nhiều', customerDescription: 'Ớt tươi thái lát + tương ớt cay', kitchenInstruction: 'Fresh chili + hot sauce', priceDelta: BigInt(0) },
           ],
         },
+        {
+          code: 'herb_intensity',
+          baseValue: 3,
+          minValue: 0,
+          maxValue: 5,
+          options: [
+            { value: 0, customerLabel: 'Không rau mùi', customerDescription: 'Bỏ hoàn toàn rau mùi & hành lá', kitchenInstruction: 'No cilantro', priceDelta: BigInt(0) },
+            { value: 3, customerLabel: 'Vừa đủ rau mùi', customerDescription: 'Rau mùi tươi và dưa chuột giòn', kitchenInstruction: 'Standard cilantro', priceDelta: BigInt(0) },
+            { value: 5, customerLabel: 'Nhiều rau mùi', customerDescription: 'Thêm nhiều rau mùi thơm', kitchenInstruction: 'Extra cilantro', priceDelta: BigInt(0) },
+          ],
+        },
+        {
+          code: 'sweetness',
+          baseValue: 2,
+          minValue: 0,
+          maxValue: 4,
+          options: [
+            { value: 0, customerLabel: 'Không đồ chua ngọt', customerDescription: 'Giảm đồ chua', kitchenInstruction: 'No pickles', priceDelta: BigInt(0) },
+            { value: 2, customerLabel: 'Cân bằng vừa vặn', customerDescription: 'Đồ chua cà rốt củ cải chuẩn vị', kitchenInstruction: 'Standard pickles', priceDelta: BigInt(0) },
+            { value: 4, customerLabel: 'Thêm đồ chua ngọt', customerDescription: 'Nhiều đồ chua giòn ngọt', kitchenInstruction: 'Extra pickles', priceDelta: BigInt(0) },
+          ],
+        },
+        {
+          code: 'oil_richness',
+          baseValue: 3,
+          minValue: 1,
+          maxValue: 5,
+          options: [
+            { value: 1, customerLabel: 'Ít béo thanh nhẹ', customerDescription: 'Ít sốt bơ trứng và pate', kitchenInstruction: 'Light pate & mayo', priceDelta: BigInt(0) },
+            { value: 3, customerLabel: 'Béo vừa chuẩn vị', customerDescription: 'Pate gan và sốt bơ vừa phải', kitchenInstruction: 'Standard pate & mayo', priceDelta: BigInt(0) },
+            { value: 5, customerLabel: 'Béo ngậy đặc biệt', customerDescription: 'Thêm nhiều pate và mayonnaise', kitchenInstruction: 'Extra pate & mayo', priceDelta: BigInt(0) },
+          ],
+        },
       ],
       ingredients: [
         { code: 'PORK_BELLY', role: IngredientRole.REQUIRED, defaultQty: 1, minQty: 1, maxQty: 2, unit: 'phần', priceDelta: BigInt(15000), adjustable: true },
+        { code: 'BAGUETTE', role: IngredientRole.REQUIRED, defaultQty: 1, minQty: 1, maxQty: 1, unit: 'ổ', priceDelta: BigInt(0), adjustable: false },
+        { code: 'PORK_PATE', role: IngredientRole.REMOVABLE, defaultQty: 1, minQty: 0, maxQty: 2, unit: 'phần', priceDelta: BigInt(0), adjustable: true },
+        { code: 'MAYONNAISE', role: IngredientRole.REMOVABLE, defaultQty: 1, minQty: 0, maxQty: 2, unit: 'phần', priceDelta: BigInt(0), adjustable: true },
         { code: 'CILANTRO', role: IngredientRole.REMOVABLE, defaultQty: 1, minQty: 0, maxQty: 2, unit: 'phần', priceDelta: BigInt(0), adjustable: true },
       ],
       substitutions: [
         { original: 'PORK_BELLY', substitute: 'TOFU', reason: 'Chay thanh đạm', priceDelta: BigInt(-5000), kitchen: 'Thay thịt bằng đậu sốt nấm' },
+        { original: 'PORK_BELLY', substitute: 'CHICKEN', reason: 'Không ăn thịt heo', priceDelta: BigInt(0), kitchen: 'Thay thịt heo bằng thịt gà nướng xé' },
+        { original: 'PORK_PATE', substitute: 'MUSHROOM_PATE', reason: 'Pate nấm chay không sữa', priceDelta: BigInt(0), kitchen: 'Thay pate gan bằng pate nấm chay' },
+        { original: 'MAYONNAISE', substitute: 'VEGAN_MAYONNAISE', reason: 'Thuần chay không trứng sữa', priceDelta: BigInt(0), kitchen: 'Dùng sốt mayonnaise thuần chay' },
+      ],
+    },
+    {
+      slug: 'com-tam',
+      name: 'Cơm Tấm Sườn Bì Chả',
+      shortDescription: 'Hạt gạo tấm dẻo thơm ăn cùng sườn cốt lết nướng mật ong, bì sợi và chả trứng hấp.',
+      description: 'Món cơm trứ danh Sài Gòn với miếng sườn cốt lết ướp mật ong sả tỏi nướng than thơm lừng, mỡ hành xanh mướt, đồ chua và nước mắm kẹo chua ngọt.',
+      imagePath: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=600',
+      category: 'RICE',
+      basePrice: BigInt(70000),
+      prepTimeMinutes: 20,
+      tasteConfigs: [
+        {
+          code: 'sweetness',
+          baseValue: 3,
+          minValue: 1,
+          maxValue: 5,
+          options: [
+            { value: 1, customerLabel: 'Ngọt nhẹ', customerDescription: 'Nước mắm ít đường thanh vị', kitchenInstruction: 'Light sweet fish sauce', priceDelta: BigInt(0) },
+            { value: 3, customerLabel: 'Ngọt dịu Sài Gòn', customerDescription: 'Nước mắm kẹo chua ngọt chuẩn vị', kitchenInstruction: 'Standard Saigon fish sauce', priceDelta: BigInt(0) },
+            { value: 5, customerLabel: 'Ngọt đậm', customerDescription: 'Thiên ngọt đậm kiểu miền Nam', kitchenInstruction: 'Extra sweet fish sauce', priceDelta: BigInt(0) },
+          ],
+        },
+        {
+          code: 'sourness',
+          baseValue: 2,
+          minValue: 0,
+          maxValue: 4,
+          options: [
+            { value: 0, customerLabel: 'Không chua', customerDescription: 'Không đồ chua và chanh', kitchenInstruction: 'No pickles/lime', priceDelta: BigInt(0) },
+            { value: 2, customerLabel: 'Chua dịu', customerDescription: 'Hài hòa cùng đồ chua', kitchenInstruction: 'Standard pickles', priceDelta: BigInt(0) },
+            { value: 4, customerLabel: 'Chua thanh', customerDescription: 'Thêm chanh và đồ chua giòn', kitchenInstruction: 'Extra pickles & lime', priceDelta: BigInt(0) },
+          ],
+        },
+        {
+          code: 'fish_sauce_intensity',
+          baseValue: 4,
+          minValue: 1,
+          maxValue: 5,
+          options: [
+            { value: 1, customerLabel: 'Mắm nhẹ', customerDescription: 'Pha loãng thanh dịu', kitchenInstruction: 'Light fish sauce', priceDelta: BigInt(0) },
+            { value: 4, customerLabel: 'Chuẩn vị cơm tấm', customerDescription: 'Nước mắm sánh kẹo đậm đà', kitchenInstruction: 'Standard com tam sauce', priceDelta: BigInt(0) },
+            { value: 5, customerLabel: 'Đậm đà', customerDescription: 'Thêm chén nước mắm ớt riêng', kitchenInstruction: 'Extra fish sauce cup', priceDelta: BigInt(0) },
+          ],
+        },
+        {
+          code: 'spice_level',
+          baseValue: 1,
+          minValue: 0,
+          maxValue: 5,
+          options: [
+            { value: 0, customerLabel: 'Không cay', customerDescription: 'Nước mắm tỏi không ớt', kitchenInstruction: 'No chili', priceDelta: BigInt(0) },
+            { value: 1, customerLabel: 'Cay nhẹ', customerDescription: 'Vài lát ớt tươi', kitchenInstruction: 'Light chili', priceDelta: BigInt(0) },
+            { value: 4, customerLabel: 'Cay đậm', customerDescription: 'Nhiều ớt băm trong nước mắm', kitchenInstruction: 'Extra chopped chili', priceDelta: BigInt(0) },
+          ],
+        },
+        {
+          code: 'oil_richness',
+          baseValue: 4,
+          minValue: 2,
+          maxValue: 5,
+          options: [
+            { value: 2, customerLabel: 'Ít mỡ hành', customerDescription: 'Rưới nhẹ mỡ hành thanh vị', kitchenInstruction: 'Light scallion oil', priceDelta: BigInt(0) },
+            { value: 4, customerLabel: 'Chuẩn vị béo thơm', customerDescription: 'Đủ mỡ hành trên sườn và cơm', kitchenInstruction: 'Standard scallion oil', priceDelta: BigInt(0) },
+            { value: 5, customerLabel: 'Nhiều mỡ hành', customerDescription: 'Thêm chén mỡ hành thơm béo', kitchenInstruction: 'Extra scallion oil', priceDelta: BigInt(0) },
+          ],
+        },
+      ],
+      ingredients: [
+        { code: 'PORK_CHOP', role: IngredientRole.REQUIRED, defaultQty: 1, minQty: 1, maxQty: 2, unit: 'miếng', priceDelta: BigInt(30000), adjustable: true },
+        { code: 'BROKEN_RICE', role: IngredientRole.REQUIRED, defaultQty: 1, minQty: 1, maxQty: 1, unit: 'phần', priceDelta: BigInt(0), adjustable: false },
+        { code: 'FISH_SAUCE', role: IngredientRole.OPTIONAL, defaultQty: 1, minQty: 0, maxQty: 2, unit: 'chén', priceDelta: BigInt(0), adjustable: true },
+        { code: 'SCALLION_OIL', role: IngredientRole.REMOVABLE, defaultQty: 1, minQty: 0, maxQty: 2, unit: 'phần', priceDelta: BigInt(0), adjustable: true },
+        { code: 'FRIED_EGG', role: IngredientRole.REMOVABLE, defaultQty: 1, minQty: 0, maxQty: 1, unit: 'quả', priceDelta: BigInt(10000), adjustable: true },
+      ],
+      substitutions: [
+        { original: 'PORK_CHOP', substitute: 'CHICKEN', reason: 'Không ăn thịt heo', priceDelta: BigInt(0), kitchen: 'Thay sườn heo bằng đùi gà nướng mật ong' },
+        { original: 'PORK_CHOP', substitute: 'TOFU', reason: 'Tùy chọn ăn chay', priceDelta: BigInt(-15000), kitchen: 'Thay sườn bằng đậu phụ nướng sả' },
+        { original: 'FISH_SAUCE', substitute: 'SOY_DIPPING_SAUCE', reason: 'Thuần chay không nước mắm', priceDelta: BigInt(0), kitchen: 'Dùng nước tương chay thảo mộc' },
+      ],
+    },
+    {
+      slug: 'goi-cuon',
+      name: 'Gỏi Cuốn Tôm Thịt',
+      shortDescription: 'Bánh tráng dẻo cuốn tôm tươi, thịt ba chỉ, bún và rau thơm, chấm sốt tương đậu phộng.',
+      description: 'Khai vị thanh mát chuẩn Việt với bánh tráng mỏng dẻo cuốn tôm sú đỏ au, thịt ba chỉ luộc mềm, bún tươi, hẹ và rau thơm, dùng kèm sốt tương đậu phộng béo bùi.',
+      imagePath: 'https://images.unsplash.com/photo-1553621042-f6e147245754?w=600',
+      category: 'APPETIZER',
+      basePrice: BigInt(50000),
+      prepTimeMinutes: 12,
+      tasteConfigs: [
+        {
+          code: 'herb_intensity',
+          baseValue: 4,
+          minValue: 1,
+          maxValue: 5,
+          options: [
+            { value: 1, customerLabel: 'Ít rau thơm', customerDescription: 'Chỉ dùng xà lách và dưa chuột', kitchenInstruction: 'Lettuce & cucumber only', priceDelta: BigInt(0) },
+            { value: 4, customerLabel: 'Đầy đủ rau thơm', customerDescription: 'Bạc hà, rau mùi, hẹ tươi', kitchenInstruction: 'Standard fresh herbs', priceDelta: BigInt(0) },
+            { value: 5, customerLabel: 'Nhiều rau thơm', customerDescription: 'Tăng cường rau thơm thanh mát', kitchenInstruction: 'Extra mint & herbs', priceDelta: BigInt(0) },
+          ],
+        },
+        {
+          code: 'sweetness',
+          baseValue: 2,
+          minValue: 0,
+          maxValue: 4,
+          options: [
+            { value: 0, customerLabel: 'Ít ngọt', customerDescription: 'Giảm đường trong sốt chấm', kitchenInstruction: 'Low sugar sauce', priceDelta: BigInt(0) },
+            { value: 2, customerLabel: 'Ngọt thanh vừa vặn', customerDescription: 'Cân bằng bùi ngọt', kitchenInstruction: 'Standard dipping sauce', priceDelta: BigInt(0) },
+            { value: 4, customerLabel: 'Ngọt đậm', customerDescription: 'Tương chấm đậm ngọt', kitchenInstruction: 'Sweet hoisin peanut sauce', priceDelta: BigInt(0) },
+          ],
+        },
+        {
+          code: 'spice_level',
+          baseValue: 1,
+          minValue: 0,
+          maxValue: 5,
+          options: [
+            { value: 0, customerLabel: 'Không cay', customerDescription: 'Không tương ớt', kitchenInstruction: 'No chili', priceDelta: BigInt(0) },
+            { value: 1, customerLabel: 'Cay nhẹ', customerDescription: 'Chút tương ớt dịu', kitchenInstruction: 'Mild chili in sauce', priceDelta: BigInt(0) },
+            { value: 4, customerLabel: 'Cay nhiều', customerDescription: 'Thêm ớt xay và tương ớt', kitchenInstruction: 'Extra chili on side', priceDelta: BigInt(0) },
+          ],
+        },
+        {
+          code: 'oil_richness',
+          baseValue: 1,
+          minValue: 0,
+          maxValue: 2,
+          options: [
+            { value: 0, customerLabel: 'Không sốt đậu phộng', customerDescription: 'Đổi sang nước chấm chua ngọt hoặc nước tương', kitchenInstruction: 'No peanut sauce', priceDelta: BigInt(0) },
+            { value: 1, customerLabel: 'Sốt đậu phộng vừa', customerDescription: '1 chén sốt tương đậu phộng tiêu chuẩn', kitchenInstruction: 'Standard peanut sauce', priceDelta: BigInt(0) },
+            { value: 2, customerLabel: 'Thêm sốt đậu phộng', customerDescription: '2 chén sốt béo bùi', kitchenInstruction: 'Extra peanut sauce', priceDelta: BigInt(0) },
+          ],
+        },
+      ],
+      ingredients: [
+        { code: 'SHRIMP', role: IngredientRole.REQUIRED, defaultQty: 1, minQty: 1, maxQty: 2, unit: 'phần', priceDelta: BigInt(20000), adjustable: true },
+        { code: 'PORK_BELLY', role: IngredientRole.REQUIRED, defaultQty: 1, minQty: 1, maxQty: 1, unit: 'phần', priceDelta: BigInt(0), adjustable: false },
+        { code: 'RICE_PAPER', role: IngredientRole.REQUIRED, defaultQty: 1, minQty: 1, maxQty: 1, unit: 'phần', priceDelta: BigInt(0), adjustable: false },
+        { code: 'PEANUT_SAUCE', role: IngredientRole.REMOVABLE, defaultQty: 1, minQty: 0, maxQty: 2, unit: 'chén', priceDelta: BigInt(5000), adjustable: true },
+        { code: 'MINT', role: IngredientRole.REMOVABLE, defaultQty: 1, minQty: 0, maxQty: 2, unit: 'phần', priceDelta: BigInt(0), adjustable: true },
+      ],
+      substitutions: [
+        { original: 'SHRIMP', substitute: 'TOFU', reason: 'Ăn chay hoặc dị ứng hải sản', priceDelta: BigInt(-10000), kitchen: 'Thay tôm bằng đậu phụ chiên giòn' },
+        { original: 'SHRIMP', substitute: 'CHICKEN', reason: 'Dị ứng tôm / hải sản có vỏ', priceDelta: BigInt(0), kitchen: 'Thay tôm bằng thịt gà xé' },
+        { original: 'PEANUT_SAUCE', substitute: 'SOY_DIPPING_SAUCE', reason: 'Tránh dị ứng đậu phộng', priceDelta: BigInt(0), kitchen: 'Thay sốt đậu phộng bằng nước tương thảo mộc' },
+      ],
+    },
+    {
+      slug: 'banh-xeo',
+      name: 'Bánh Xèo Giòn Rụm',
+      shortDescription: 'Vỏ bánh bột gạo nghệ vàng ươm giòn tan nhân tôm thịt giá đỗ, cuốn rau sống chấm mắm chua ngọt.',
+      description: 'Bánh xèo miền Trung - Nam đổ chảo gang nóng giòn rụm với bột gạo pha nước cốt dừa và tinh bột nghệ, nhân tôm tươi, thịt ba chỉ và giá đỗ ngọt thanh.',
+      imagePath: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600',
+      category: 'APPETIZER',
+      basePrice: BigInt(65000),
+      prepTimeMinutes: 22,
+      tasteConfigs: [
+        {
+          code: 'oil_richness',
+          baseValue: 4,
+          minValue: 3,
+          maxValue: 5,
+          options: [
+            { value: 3, customerLabel: 'Giòn ráo dầu', customerDescription: 'Chiên ít dầu tối đa, thấm giấy kỹ', kitchenInstruction: 'Light oil, extra crisp & drained', priceDelta: BigInt(0) },
+            { value: 4, customerLabel: 'Giòn rụm chuẩn vị', customerDescription: 'Vỏ bánh vàng giòn truyền thống', kitchenInstruction: 'Standard crispy fry', priceDelta: BigInt(0) },
+            { value: 5, customerLabel: 'Giòn béo đậm đà', customerDescription: 'Chiên giòn rụm đậm vị cốt dừa', kitchenInstruction: 'Rich coconut crispy fry', priceDelta: BigInt(0) },
+          ],
+        },
+        {
+          code: 'herb_intensity',
+          baseValue: 4,
+          minValue: 1,
+          maxValue: 5,
+          options: [
+            { value: 1, customerLabel: 'Ít rau cuốn', customerDescription: 'Chỉ kèm cải xanh và xà lách', kitchenInstruction: 'Light greens', priceDelta: BigInt(0) },
+            { value: 4, customerLabel: 'Đầy đủ rau cuốn', customerDescription: 'Cải bẹ xanh, xà lách, diếp cá, rau thơm', kitchenInstruction: 'Full wrap greens platter', priceDelta: BigInt(0) },
+            { value: 5, customerLabel: 'Nhiều rau cuốn', customerDescription: 'Thêm mẹt rau cuốn tươi lớn', kitchenInstruction: 'Extra wrap greens platter', priceDelta: BigInt(0) },
+          ],
+        },
+        {
+          code: 'sweetness',
+          baseValue: 2,
+          minValue: 0,
+          maxValue: 4,
+          options: [
+            { value: 0, customerLabel: 'Ít ngọt', customerDescription: 'Nước chấm giảm đường', kitchenInstruction: 'Low sugar dipping sauce', priceDelta: BigInt(0) },
+            { value: 2, customerLabel: 'Vừa miệng', customerDescription: 'Nước mắm chua ngọt hài hòa', kitchenInstruction: 'Standard dipping sauce', priceDelta: BigInt(0) },
+            { value: 4, customerLabel: 'Ngọt đậm', customerDescription: 'Nước chấm thiên ngọt miền Nam', kitchenInstruction: 'Sweet southern dipping sauce', priceDelta: BigInt(0) },
+          ],
+        },
+        {
+          code: 'sourness',
+          baseValue: 3,
+          minValue: 1,
+          maxValue: 5,
+          options: [
+            { value: 1, customerLabel: 'Chua nhẹ', customerDescription: 'Ít chanh giấm', kitchenInstruction: 'Mild sour dipping', priceDelta: BigInt(0) },
+            { value: 3, customerLabel: 'Chua thanh vừa vặn', customerDescription: 'Cân bằng chua ngọt giải ngấy', kitchenInstruction: 'Standard sour dipping', priceDelta: BigInt(0) },
+            { value: 5, customerLabel: 'Chua đậm', customerDescription: 'Thêm đồ chua và chanh tươi', kitchenInstruction: 'Extra tangy pickles', priceDelta: BigInt(0) },
+          ],
+        },
+        {
+          code: 'spice_level',
+          baseValue: 1,
+          minValue: 0,
+          maxValue: 5,
+          options: [
+            { value: 0, customerLabel: 'Không cay', customerDescription: 'Không ớt', kitchenInstruction: 'No chili', priceDelta: BigInt(0) },
+            { value: 1, customerLabel: 'Cay nhẹ', customerDescription: 'Ít ớt tươi thái lát', kitchenInstruction: 'Light chili', priceDelta: BigInt(0) },
+            { value: 4, customerLabel: 'Cay nhiều', customerDescription: 'Thêm ớt băm vào nước chấm', kitchenInstruction: 'Extra chili', priceDelta: BigInt(0) },
+          ],
+        },
+      ],
+      ingredients: [
+        { code: 'SHRIMP', role: IngredientRole.REQUIRED, defaultQty: 1, minQty: 1, maxQty: 2, unit: 'phần', priceDelta: BigInt(20000), adjustable: true },
+        { code: 'PORK_BELLY', role: IngredientRole.REQUIRED, defaultQty: 1, minQty: 1, maxQty: 1, unit: 'phần', priceDelta: BigInt(0), adjustable: false },
+        { code: 'RICE_FLOUR_BATTER', role: IngredientRole.REQUIRED, defaultQty: 1, minQty: 1, maxQty: 1, unit: 'cái', priceDelta: BigInt(0), adjustable: false },
+        { code: 'DIPPING_SAUCE', role: IngredientRole.OPTIONAL, defaultQty: 1, minQty: 0, maxQty: 2, unit: 'chén', priceDelta: BigInt(0), adjustable: true },
+        { code: 'BEAN_SPROUTS', role: IngredientRole.REMOVABLE, defaultQty: 1, minQty: 0, maxQty: 2, unit: 'phần', priceDelta: BigInt(0), adjustable: true },
+        { code: 'FRESH_HERBS', role: IngredientRole.REMOVABLE, defaultQty: 1, minQty: 0, maxQty: 3, unit: 'đĩa', priceDelta: BigInt(0), adjustable: true },
+      ],
+      substitutions: [
+        { original: 'SHRIMP', substitute: 'TOFU', reason: 'Tùy chọn ăn chay & không hải sản', priceDelta: BigInt(-10000), kitchen: 'Thay tôm thịt bằng nấm & đậu phụ chay' },
+        { original: 'DIPPING_SAUCE', substitute: 'SOY_DIPPING_SAUCE', reason: 'Thuần chay không nước mắm', priceDelta: BigInt(0), kitchen: 'Dùng nước tương chay thảo mộc' },
+      ],
+    },
+    {
+      slug: 'pho-chay',
+      name: 'Phở Chay Thanh Đạm',
+      shortDescription: 'Nước dùng rau củ quả hầm ngọt tự nhiên cùng nấm hương, đậu phụ chiên vàng và thảo mộc.',
+      description: 'Nước dùng thuần chay hầm từ củ cải trắng, mía lau, táo đỏ, nấm hương khô và hồi quế thơm thanh khiết. Phục vụ cùng bánh phở mềm, đậu phụ chiên giòn và các loại nấm tươi.',
+      imagePath: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=600',
+      category: 'NOODLE_SOUP',
+      basePrice: BigInt(60000),
+      prepTimeMinutes: 15,
+      tasteConfigs: [
+        {
+          code: 'spice_level',
+          baseValue: 1,
+          minValue: 0,
+          maxValue: 5,
+          options: [
+            { value: 0, customerLabel: 'Không cay', customerDescription: 'Thanh tịnh không ớt', kitchenInstruction: 'No chili', priceDelta: BigInt(0) },
+            { value: 1, customerLabel: 'Hơi cay', customerDescription: 'Vài lát ớt tươi', kitchenInstruction: '1 chili slice', priceDelta: BigInt(0) },
+            { value: 3, customerLabel: 'Cay vừa', customerDescription: 'Thêm sa tế ớt chay', kitchenInstruction: 'Vegan chili saté', priceDelta: BigInt(0) },
+            { value: 5, customerLabel: 'Cay nhiều', customerDescription: 'Cay nồng ớt hiểm và sa tế chay', kitchenInstruction: 'Extra hot vegan saté', priceDelta: BigInt(0) },
+          ],
+        },
+        {
+          code: 'herb_intensity',
+          baseValue: 4,
+          minValue: 0,
+          maxValue: 5,
+          options: [
+            { value: 0, customerLabel: 'Không rau thơm', customerDescription: 'Không hành ngò (phù hợp chay trường)', kitchenInstruction: 'No scallions/herbs', priceDelta: BigInt(0) },
+            { value: 2, customerLabel: 'Ít rau thơm', customerDescription: 'Chỉ rau mùi nhẹ', kitchenInstruction: 'Light cilantro only', priceDelta: BigInt(0) },
+            { value: 4, customerLabel: 'Đầy đủ rau thơm', customerDescription: 'Ngò gai, húng quế, hành hoa tươi', kitchenInstruction: 'Full herb set', priceDelta: BigInt(0) },
+          ],
+        },
+        {
+          code: 'sourness',
+          baseValue: 1,
+          minValue: 0,
+          maxValue: 3,
+          options: [
+            { value: 0, customerLabel: 'Không chanh', customerDescription: 'Giữ trọn vị ngọt củ quả', kitchenInstruction: 'No lime', priceDelta: BigInt(0) },
+            { value: 1, customerLabel: 'Chua nhẹ', customerDescription: '1 lát chanh tươi', kitchenInstruction: '1 lime wedge', priceDelta: BigInt(0) },
+            { value: 3, customerLabel: 'Chua thanh', customerDescription: '2 lát chanh tươi', kitchenInstruction: '2 lime wedges', priceDelta: BigInt(0) },
+          ],
+        },
+        {
+          code: 'sweetness',
+          baseValue: 2,
+          minValue: 1,
+          maxValue: 3,
+          options: [
+            { value: 1, customerLabel: 'Thanh đạm ít ngọt', customerDescription: 'Giảm ngọt tự nhiên', kitchenInstruction: 'Light sweet vegetable broth', priceDelta: BigInt(0) },
+            { value: 2, customerLabel: 'Ngọt thanh rau củ', customerDescription: 'Chuẩn vị nước dùng nấm & củ cải', kitchenInstruction: 'Standard vegetable broth', priceDelta: BigInt(0) },
+            { value: 3, customerLabel: 'Ngọt dịu hơn', customerDescription: 'Thêm chút nước dùng táo đỏ mía lau', kitchenInstruction: 'Rich sweet red-date broth', priceDelta: BigInt(0) },
+          ],
+        },
+      ],
+      ingredients: [
+        { code: 'RICE_NOODLES', role: IngredientRole.REQUIRED, defaultQty: 1, minQty: 1, maxQty: 1, unit: 'phần', priceDelta: BigInt(0), adjustable: false },
+        { code: 'VEGETABLE_BROTH', role: IngredientRole.REQUIRED, defaultQty: 1, minQty: 1, maxQty: 1, unit: 'phần', priceDelta: BigInt(0), adjustable: false },
+        { code: 'TOFU', role: IngredientRole.REQUIRED, defaultQty: 1, minQty: 1, maxQty: 3, unit: 'phần', priceDelta: BigInt(15000), adjustable: true },
+        { code: 'MUSHROOMS', role: IngredientRole.REQUIRED, defaultQty: 1, minQty: 1, maxQty: 3, unit: 'phần', priceDelta: BigInt(15000), adjustable: true },
+        { code: 'FRESH_CHILI', role: IngredientRole.OPTIONAL, defaultQty: 1, minQty: 0, maxQty: 3, unit: 'phần', priceDelta: BigInt(0), adjustable: true },
+        { code: 'THAI_BASIL', role: IngredientRole.REMOVABLE, defaultQty: 1, minQty: 0, maxQty: 2, unit: 'đĩa', priceDelta: BigInt(0), adjustable: true },
+      ],
+      substitutions: [
+        { original: 'TOFU', substitute: 'MUSHROOMS', reason: 'Tránh dị ứng đậu nành (Soy-free)', priceDelta: BigInt(0), kitchen: 'Bỏ đậu phụ, tăng gấp đôi nấm đùi gà & nấm hương' },
       ],
     },
   ];
@@ -607,6 +1197,7 @@ async function main() {
         paymentMethod: PaymentMethod.CASH_ON_DELIVERY,
         customerName: 'Kim Min-Jun',
         customerEmail: 'tourist@example.com',
+        customerPhone: '1012345678',
         customerPhoneHash: hashPhone('+821012345678'),
         customerDialCode: '+82',
         customerCountryCode: 'KR',
@@ -694,6 +1285,7 @@ async function main() {
         paymentMethod: PaymentMethod.MOCK_PAYMENT,
         customerName: 'Alex Johnson',
         customerEmail: 'user@example.com',
+        customerPhone: '4155552671',
         customerPhoneHash: hashPhone('+14155552671'),
         customerDialCode: '+1',
         customerCountryCode: 'US',
@@ -784,6 +1376,7 @@ async function main() {
         paymentMethod: PaymentMethod.MOCK_PAYMENT,
         customerName: 'Kenji Sato',
         customerEmail: null,
+        customerPhone: '9012345678',
         customerPhoneHash: hashPhone('+819012345678'),
         customerDialCode: '+81',
         customerCountryCode: 'JP',
@@ -894,6 +1487,7 @@ async function main() {
         paymentMethod: PaymentMethod.CASH_ON_PICKUP,
         customerName: 'Nguyễn Văn Demo',
         customerEmail: 'demo@vietnamesefood.com',
+        customerPhone: '0912345678',
         customerPhoneHash: hashPhone('+84912345678'),
         customerDialCode: '+84',
         customerCountryCode: 'VN',
@@ -1003,7 +1597,10 @@ async function main() {
       if (existing) {
         await prisma.order.update({
           where: { id: existing.id },
-          data: { customerPhoneHash: ord.customerPhoneHash },
+          data: {
+            customerPhone: ord.customerPhone,
+            customerPhoneHash: ord.customerPhoneHash,
+          },
         });
       } else {
         await prisma.order.create({
@@ -1017,6 +1614,7 @@ async function main() {
             paymentMethod: ord.paymentMethod,
             customerName: ord.customerName,
             customerEmail: ord.customerEmail,
+            customerPhone: ord.customerPhone,
             customerPhoneHash: ord.customerPhoneHash,
             customerDialCode: ord.customerDialCode,
             customerCountryCode: ord.customerCountryCode,

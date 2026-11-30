@@ -359,4 +359,15 @@ export const demoOrderStore = {
     saveToDisk();
     return existing;
   },
+
+  markPaid(orderNumber: string): DemoOrderItem | null {
+    const existing = memoryOrders.get(orderNumber);
+    if (!existing) return null;
+
+    existing.paymentStatus = 'PAID';
+    existing.updatedAt = new Date().toISOString();
+    memoryOrders.set(orderNumber, existing);
+    saveToDisk();
+    return existing;
+  },
 };

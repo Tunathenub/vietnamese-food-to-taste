@@ -111,6 +111,10 @@ export interface TranslationDictionary {
         name: string;
         description: string;
       };
+      FR_BALANCED: {
+        name: string;
+        description: string;
+      };
     };
   };
   dish: {

@@ -91,25 +91,25 @@ export function KitchenBriefingCard({ className = '' }: KitchenBriefingCardProps
 
   return (
     <div
-      className={`rounded-3xl bg-slate-900/90 border border-slate-800 p-6 sm:p-8 shadow-2xl relative overflow-hidden backdrop-blur-xl transition-all ${className}`}
+      className={`rounded-3xl bg-[#101C15] border border-[#1F3428] p-6 sm:p-8 shadow-2xl relative overflow-hidden backdrop-blur-xl transition-all ${className}`}
       data-testid="kitchen-briefing-card"
     >
-      {/* Decorative Warm Ambient Glow */}
-      <div className="absolute -top-24 -left-24 w-72 h-72 bg-orange-600/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-24 -right-24 w-72 h-72 bg-amber-600/10 rounded-full blur-3xl pointer-events-none" />
+      {/* Decorative Botanical Ambient Glow */}
+      <div className="absolute -top-24 -left-24 w-72 h-72 bg-[#D4F06D]/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-24 -right-24 w-72 h-72 bg-[#175A39]/20 rounded-full blur-3xl pointer-events-none" />
 
       {/* Header Section */}
-      <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 pb-6 border-b border-slate-800">
+      <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 pb-6 border-b border-[#1F3428]">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h2 className="text-lg sm:text-xl font-black text-white tracking-tight flex items-center gap-2">
+            <h2 className="font-serif-editorial text-xl sm:text-2xl font-medium text-[#FBF9F5] tracking-tight flex items-center gap-2">
               <span>✨ Báo Cáo Vận Hành Bếp Bằng AI (AI Kitchen Operating Briefing)</span>
             </h2>
-            <span className="rounded-full bg-orange-950/80 px-2.5 py-0.5 text-[10px] font-bold text-orange-400 border border-orange-600/50 uppercase tracking-wider">
+            <span className="rounded-full bg-[#162D20] px-3 py-0.5 text-[10px] font-bold text-[#D4F06D] border border-[#2C563E] uppercase tracking-wider">
               AI Real-time Ops
             </span>
           </div>
-          <p className="text-xs sm:text-sm text-slate-400">
+          <p className="text-xs sm:text-sm text-[#9AB3A4]">
             Tự động tổng hợp dữ liệu đơn gọi món, tùy biến gia vị và khẩu vị thực khách thời gian thực để hướng dẫn bếp.
           </p>
         </div>
@@ -117,14 +117,14 @@ export function KitchenBriefingCard({ className = '' }: KitchenBriefingCardProps
         {/* Action Controls */}
         <div className="flex flex-wrap items-center gap-3">
           {/* Timeframe Selector */}
-          <div className="flex rounded-xl bg-slate-800/90 p-1 border border-slate-700/60 shadow-inner">
+          <div className="flex rounded-full bg-[#13221A] p-1 border border-[#243D2F]">
             <button
               type="button"
               onClick={() => handleTimeframeChange('today')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
                 timeframe === 'today'
-                  ? 'bg-orange-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-[#D4F06D] text-[#0B3B24] font-extrabold shadow-xs'
+                  : 'text-[#9AB3A4] hover:text-[#FBF9F5]'
               }`}
             >
               <span>☀️</span>
@@ -133,10 +133,10 @@ export function KitchenBriefingCard({ className = '' }: KitchenBriefingCardProps
             <button
               type="button"
               onClick={() => handleTimeframeChange('week')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
                 timeframe === 'week'
-                  ? 'bg-orange-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-[#D4F06D] text-[#0B3B24] font-extrabold shadow-xs'
+                  : 'text-[#9AB3A4] hover:text-[#FBF9F5]'
               }`}
             >
               <span>📅</span>
@@ -149,7 +149,7 @@ export function KitchenBriefingCard({ className = '' }: KitchenBriefingCardProps
             type="button"
             onClick={() => fetchBriefing(timeframe)}
             disabled={loading}
-            className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 via-amber-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 px-4 py-2 text-xs font-black text-white shadow-lg shadow-orange-500/25 transition-all transform active:scale-95 disabled:opacity-50 cursor-pointer"
+            className="flex items-center gap-2 rounded-full bg-[#D4F06D] hover:bg-[#C6E558] px-4 py-2 text-xs font-extrabold text-[#0B3B24] shadow-sm transition-all transform active:scale-95 disabled:opacity-50 cursor-pointer"
             title="Kích hoạt phân tích AI tổng hợp các đơn hàng mới nhất"
           >
             <span className={loading ? 'animate-spin' : ''}>✨</span>
@@ -159,55 +159,55 @@ export function KitchenBriefingCard({ className = '' }: KitchenBriefingCardProps
       </div>
 
       {/* Meta Bar: Timestamp & Status */}
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 py-3 text-[11px] text-slate-400">
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 py-3 text-[11px] text-[#9AB3A4]">
         <div className="flex items-center gap-2">
-          <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+          <span className="inline-block w-2 h-2 rounded-full bg-[#D4F06D] animate-pulse" />
           <span>Trạng thái: Hoạt động liên tục</span>
-          <span className="text-slate-600">•</span>
+          <span className="text-[#455F50]">•</span>
           <span>Khung giờ: {timeframe === 'today' ? 'Ca trong ngày' : 'Tổng hợp 7 ngày qua'}</span>
         </div>
-        <div className="font-mono text-slate-400">
-          🕒 Tạo lúc: <span className="text-amber-400 font-bold">{formattedTime}</span>
+        <div className="font-mono text-[#9AB3A4]">
+          🕒 Tạo lúc: <span className="text-[#D4F06D] font-bold">{formattedTime}</span>
         </div>
       </div>
 
       {/* Defensive Error Alert */}
       {error && (
-        <div className="relative z-10 my-4 rounded-xl bg-rose-950/40 border border-rose-800/60 p-4 text-xs text-rose-200 flex items-center justify-between gap-3 shadow-lg">
+        <div className="relative z-10 my-4 rounded-2xl bg-[#2B1612] border border-[#C84B24]/50 p-4 text-xs text-[#FBF9F5] flex items-center justify-between gap-3 shadow-lg">
           <div className="flex items-center gap-2.5">
             <span className="text-lg">⚠️</span>
             <div>
-              <p className="font-bold text-rose-100">Không thể kết nối AI Briefing</p>
+              <p className="font-bold">Không thể kết nối AI Briefing</p>
               <p className="opacity-90">{error}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={() => fetchBriefing(timeframe)}
-            className="px-3 py-1.5 rounded-lg bg-rose-900/60 hover:bg-rose-800 text-rose-100 font-bold border border-rose-700/60 transition cursor-pointer"
+            className="px-3.5 py-1.5 rounded-full bg-[#C84B24] hover:bg-[#AD3E1B] text-[#FBF9F5] font-bold transition cursor-pointer"
           >
             Thử lại
           </button>
         </div>
       )}
 
-      {/* Executive Summary Card with warm kitchen gradient highlight */}
-      <div className="relative z-10 mt-2 rounded-2xl bg-gradient-to-r from-amber-950/50 via-orange-950/40 to-rose-950/30 border border-amber-500/40 p-5 sm:p-6 shadow-xl overflow-hidden backdrop-blur-md">
-        <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500" />
+      {/* Executive Summary Card with botanical highlight */}
+      <div className="relative z-10 mt-2 rounded-2xl bg-[#14261D] border border-[#2A4D3A] p-5 sm:p-6 shadow-xl overflow-hidden backdrop-blur-md">
+        <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#D4F06D] via-[#4EA874] to-[#175A39]" />
         <div className="flex items-center gap-2 mb-2.5">
           <span className="text-lg">📋</span>
-          <h3 className="text-xs font-black uppercase tracking-wider text-amber-300">
+          <h3 className="text-xs font-black uppercase tracking-wider text-[#D4F06D]">
             TỔNG QUAN ĐIỀU HÀNH BẾP (EXECUTIVE SUMMARY)
           </h3>
         </div>
         {loading ? (
           <div className="space-y-2 animate-pulse py-2">
-            <div className="h-4 bg-amber-500/20 rounded w-full" />
-            <div className="h-4 bg-amber-500/20 rounded w-5/6" />
-            <div className="h-4 bg-amber-500/20 rounded w-2/3" />
+            <div className="h-4 bg-[#D4F06D]/20 rounded w-full" />
+            <div className="h-4 bg-[#D4F06D]/20 rounded w-5/6" />
+            <div className="h-4 bg-[#D4F06D]/20 rounded w-2/3" />
           </div>
         ) : (
-          <p className="text-sm sm:text-base text-amber-50 font-medium leading-relaxed">
+          <p className="text-sm sm:text-base text-[#FBF9F5] font-medium leading-relaxed">
             {briefing.executiveSummary}
           </p>
         )}
@@ -216,25 +216,25 @@ export function KitchenBriefingCard({ className = '' }: KitchenBriefingCardProps
       {/* 3 Grid Columns / Sections */}
       <div className="relative z-10 mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Column 1: Palate Trends */}
-        <div className="rounded-2xl bg-slate-950/60 border border-orange-900/40 p-5 flex flex-col justify-between shadow-lg relative overflow-hidden">
-          <div className="absolute top-0 inset-x-0 h-0.5 bg-orange-500/60" />
+        <div className="rounded-2xl bg-[#0B1410] border border-[#1F3428] p-5 flex flex-col justify-between shadow-lg relative overflow-hidden">
+          <div className="absolute top-0 inset-x-0 h-0.5 bg-[#C84B24]/70" />
           <div>
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+              <h3 className="text-sm sm:text-base font-bold text-[#FBF9F5] flex items-center gap-2">
                 <span>🔥 Xu Hướng Khẩu Vị (Palate Trends)</span>
               </h3>
-              <span className="text-[10px] font-bold text-orange-400 bg-orange-950/80 px-2 py-0.5 rounded-full border border-orange-700/40">
+              <span className="text-[10px] font-bold text-[#F3EFE6] bg-[#241612] px-2.5 py-0.5 rounded-full border border-[#C84B24]/40">
                 Xu hướng
               </span>
             </div>
-            <p className="text-xs text-slate-400 mb-4">
+            <p className="text-xs text-[#9AB3A4] mb-4">
               Insights thống kê từ các tùy chỉnh vị giác của đơn hàng:
             </p>
 
             {loading ? (
               <div className="space-y-3 animate-pulse">
                 {[1, 2, 3].map((i) => (
-                  <div key={i} className="h-16 bg-slate-800/60 rounded-xl" />
+                  <div key={i} className="h-16 bg-[#13221A] rounded-xl" />
                 ))}
               </div>
             ) : (
@@ -242,7 +242,7 @@ export function KitchenBriefingCard({ className = '' }: KitchenBriefingCardProps
                 {briefing.palateTrends.map((trend, index) => (
                   <div
                     key={index}
-                    className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 text-xs sm:text-sm text-slate-200 leading-relaxed flex items-start gap-3 hover:border-orange-500/40 transition shadow-sm"
+                    className="p-3.5 rounded-xl bg-[#13221A] border border-[#1F3428] text-xs sm:text-sm text-[#E8F0E8] leading-relaxed flex items-start gap-3 hover:border-[#D4F06D]/40 transition shadow-sm"
                   >
                     <span className="flex-shrink-0 text-base">🌶️</span>
                     <span>{trend}</span>
@@ -254,25 +254,25 @@ export function KitchenBriefingCard({ className = '' }: KitchenBriefingCardProps
         </div>
 
         {/* Column 2: Kitchen Action Items */}
-        <div className="rounded-2xl bg-slate-950/60 border border-amber-900/40 p-5 flex flex-col justify-between shadow-lg relative overflow-hidden">
-          <div className="absolute top-0 inset-x-0 h-0.5 bg-amber-500/60" />
+        <div className="rounded-2xl bg-[#0B1410] border border-[#1F3428] p-5 flex flex-col justify-between shadow-lg relative overflow-hidden">
+          <div className="absolute top-0 inset-x-0 h-0.5 bg-[#D4F06D]/70" />
           <div>
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+              <h3 className="text-sm sm:text-base font-bold text-[#FBF9F5] flex items-center gap-2">
                 <span>👨‍🍳 Chỉ Đạo Chế Biến (Kitchen Action Items)</span>
               </h3>
-              <span className="text-[10px] font-bold text-amber-400 bg-amber-950/80 px-2 py-0.5 rounded-full border border-amber-700/40">
+              <span className="text-[10px] font-bold text-[#D4F06D] bg-[#162D20] px-2.5 py-0.5 rounded-full border border-[#2C563E]">
                 Chỉ đạo ca
               </span>
             </div>
-            <p className="text-xs text-slate-400 mb-4">
+            <p className="text-xs text-[#9AB3A4] mb-4">
               Hành động cụ thể cho đầu bếp line và trạm sơ chế nóng:
             </p>
 
             {loading ? (
               <div className="space-y-3 animate-pulse">
                 {[1, 2, 3].map((i) => (
-                  <div key={i} className="h-16 bg-slate-800/60 rounded-xl" />
+                  <div key={i} className="h-16 bg-[#13221A] rounded-xl" />
                 ))}
               </div>
             ) : (
@@ -280,9 +280,9 @@ export function KitchenBriefingCard({ className = '' }: KitchenBriefingCardProps
                 {briefing.kitchenActionItems.map((action, index) => (
                   <div
                     key={index}
-                    className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 text-xs sm:text-sm text-slate-200 leading-relaxed flex items-start gap-3 hover:border-amber-500/40 transition shadow-sm"
+                    className="p-3.5 rounded-xl bg-[#13221A] border border-[#1F3428] text-xs sm:text-sm text-[#E8F0E8] leading-relaxed flex items-start gap-3 hover:border-[#D4F06D]/40 transition shadow-sm"
                   >
-                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-[10px] border border-amber-500/40 mt-0.5">
+                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-[#D4F06D] text-[#0B3B24] flex items-center justify-center font-extrabold text-[10px] mt-0.5">
                       {index + 1}
                     </span>
                     <span>{action}</span>

@@ -549,7 +549,7 @@ export const tasteAnalyticsService = {
     const deviationScore = Math.round((totalDiff / dimensions.length) * 10) / 10;
     const countryInfo = COUNTRY_NAMES[normCode] || { name: 'Toàn Bộ Du Khách Quốc Tế', flag: '🌐' };
 
-    let summaryText = '';
+    let summaryText: string;
     if (normCode === 'KR') {
       summaryText = 'Du khách Hàn Quốc chuộng vị cay nồng đậm đà (+2.2) và giảm bớt mùi nước mắm gắt (-0.8).';
     } else if (normCode === 'US') {

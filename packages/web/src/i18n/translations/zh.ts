@@ -101,6 +101,10 @@ export const zh: TranslationDictionary = {
         name: '日式清淡细腻 (Japanese Delicate)',
         description: '突出清澈骨汤原本的鲜美，极低辣度与微量鱼露，保留原汁原味。',
       },
+      FR_BALANCED: {
+        name: '法式均衡风味 (French Balanced)',
+        description: '微辣温和，酸甜平衡精致，鱼露适中且富有新鲜香草清香。',
+      },
     },
   },
   dish: {

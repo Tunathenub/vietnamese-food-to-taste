@@ -101,6 +101,10 @@ export const ja: TranslationDictionary = {
         name: '和風あっさり繊細 (Japanese Delicate)',
         description: '出汁の自然な旨味を最大限に引き出し、辛みと魚醤を控えめにした優しい味付け。',
       },
+      FR_BALANCED: {
+        name: 'フレンチバランス (French Balanced)',
+        description: '控えめな辛味と上品な甘酸っぱさ、ほどよい魚醤と豊かなハーブの調和。',
+      },
     },
   },
   dish: {

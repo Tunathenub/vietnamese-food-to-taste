@@ -74,6 +74,23 @@ const FALLBACK_TASTE_PROFILES: TasteProfileDetail[] = [
       oil_richness: 1,
     },
   },
+  {
+    id: 'tp-fr-balanced',
+    code: 'FR_BALANCED',
+    name: 'Khẩu vị Pháp cân bằng (French Balanced)',
+    type: 'COUNTRY' as any,
+    countryCode: 'FR',
+    dialCode: '+33',
+    description: 'Ít cay, vị chua ngọt hài hòa, thảo mộc tươi thanh lịch và độ béo vừa phải.',
+    attributes: {
+      spice_level: 1,
+      sweetness: 2,
+      sourness: 2,
+      fish_sauce_intensity: 2,
+      herb_intensity: 3,
+      oil_richness: 2,
+    },
+  },
 ];
 
 // GET /api/taste-profiles

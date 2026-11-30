@@ -18,6 +18,7 @@ import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 import { Navbar } from './components/Navbar';
+import { CartDrawer } from './components/CartDrawer';
 import { OnboardingModal } from './components/OnboardingModal';
 import { AITasteConciergeModal } from './components/AITasteConciergeModal';
 import { useAuthStore } from './stores/auth-store';
@@ -59,8 +60,9 @@ export default function App() {
   }, [checkAuth]);
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="min-h-screen bg-[#FBF9F5] text-[#1A1D1A] flex flex-col">
       <Navbar />
+      <CartDrawer />
       <OnboardingModal />
       <AITasteConciergeModal />
       <main className="flex-grow">

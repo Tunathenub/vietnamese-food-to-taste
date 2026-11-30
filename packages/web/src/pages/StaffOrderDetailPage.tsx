@@ -174,18 +174,18 @@ const FALLBACK_DETAIL: StaffOrderDetail = {
 
 const ALLOWED_TRANSITIONS: Record<string, Array<{ status: StaffOrderDetail['status']; label: string; color: string }>> = {
   PENDING: [
-    { status: 'CONFIRMED', label: '✅ Xác nhận đơn', color: 'bg-blue-600 hover:bg-blue-500' },
-    { status: 'CANCELLED', label: '❌ Hủy đơn', color: 'bg-red-600 hover:bg-red-500' },
+    { status: 'CONFIRMED', label: '✅ Xác nhận đơn', color: 'bg-[#D4F06D] hover:bg-[#C6E558] text-[#0B3B24]' },
+    { status: 'CANCELLED', label: '❌ Hủy đơn', color: 'bg-[#C84B24] hover:bg-[#AD3E1B] text-[#FBF9F5]' },
   ],
   CONFIRMED: [
-    { status: 'PREPARING', label: '🍳 Bắt đầu nấu', color: 'bg-orange-600 hover:bg-orange-500' },
-    { status: 'CANCELLED', label: '❌ Hủy đơn', color: 'bg-red-600 hover:bg-red-500' },
+    { status: 'PREPARING', label: '🍳 Bắt đầu nấu', color: 'bg-[#D4F06D] hover:bg-[#C6E558] text-[#0B3B24]' },
+    { status: 'CANCELLED', label: '❌ Hủy đơn', color: 'bg-[#C84B24] hover:bg-[#AD3E1B] text-[#FBF9F5]' },
   ],
   PREPARING: [
-    { status: 'READY', label: '📦 Món đã sẵn sàng', color: 'bg-purple-600 hover:bg-purple-500' },
+    { status: 'READY', label: '📦 Món đã sẵn sàng', color: 'bg-[#D4F06D] hover:bg-[#C6E558] text-[#0B3B24]' },
   ],
   READY: [
-    { status: 'COMPLETED', label: '🎉 Hoàn tất đơn hàng', color: 'bg-emerald-600 hover:bg-emerald-500' },
+    { status: 'COMPLETED', label: '🎉 Hoàn tất đơn hàng', color: 'bg-[#FBF9F5] hover:bg-[#EDE7DA] text-[#0B3B24]' },
   ],
   COMPLETED: [],
   CANCELLED: [],
@@ -392,34 +392,34 @@ export function StaffOrderDetailPage() {
   const transitions = ALLOWED_TRANSITIONS[order.status] || [];
 
   return (
-    <div className="min-h-screen bg-slate-900 text-slate-100 pb-16">
+    <div className="min-h-screen bg-[#0B1410] text-[#FBF9F5] pb-16">
       {/* Top Bar */}
-      <div className="border-b border-slate-800 bg-slate-950/80 backdrop-blur px-4 py-4 sm:px-8">
+      <div className="border-b border-[#1F3428] bg-[#0F1B15]/90 backdrop-blur px-4 py-4 sm:px-8">
         <div className="mx-auto max-w-7xl flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Link
               to="/staff/orders"
-              className="rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-xs font-bold text-slate-300 transition"
+              className="rounded-full bg-[#13221A] hover:bg-[#1B2F24] border border-[#243D2F] px-3.5 py-1.5 text-xs font-bold text-[#E8F0E8] transition"
             >
               ← Danh sách đơn
             </Link>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-black text-white">
-                  Đơn hàng: <span className="text-orange-400 font-mono">{order.orderNumber}</span>
+                <h1 className="font-serif-editorial text-2xl sm:text-3xl font-medium text-[#FBF9F5]">
+                  Đơn hàng: <span className="text-[#D4F06D] font-mono text-xl">{order.orderNumber}</span>
                 </h1>
                 {getStatusBadge(order.status)}
 
                 {/* Real-time SSE Live indicator */}
                 {isConnected && (
-                  <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-400 bg-emerald-950/80 px-2 py-0.5 rounded-lg border border-emerald-800">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="flex items-center gap-1.5 text-xs font-semibold text-[#D4F06D] bg-[#142B1F] px-2.5 py-0.5 rounded-full border border-[#2A533C]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#D4F06D] animate-pulse" />
                     Trực tiếp
                   </span>
                 )}
 
                 {justUpdated && (
-                  <span className="text-xs font-bold text-orange-400 animate-pulse">
+                  <span className="text-xs font-bold text-[#D4F06D] animate-pulse">
                     ✨ Vừa cập nhật!
                   </span>
                 )}
@@ -441,13 +441,13 @@ export function StaffOrderDetailPage() {
                       handleUpdateStatus(t.status);
                     }
                   }}
-                  className={`rounded-xl px-4 py-2 text-xs font-bold text-white shadow-lg transition disabled:opacity-50 ${t.color}`}
+                  className={`rounded-full px-4 py-2 text-xs font-extrabold shadow-sm transition disabled:opacity-50 cursor-pointer ${t.color}`}
                 >
                   {updating ? 'Đang cập nhật...' : t.label}
                 </button>
               ))
             ) : (
-              <span className="text-xs text-slate-400 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
+              <span className="text-xs text-[#9AB3A4] bg-[#13221A] px-3.5 py-1.5 rounded-full border border-[#243D2F]">
                 🔒 Đơn đã ở trạng thái kết thúc ({order.status})
               </span>
             )}
@@ -459,17 +459,17 @@ export function StaffOrderDetailPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Main Column: Kitchen Instructions & Items (2 Cols) */}
           <div className="lg:col-span-2 space-y-6">
-            <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-6 shadow-xl">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-4 mb-6">
+            <div className="rounded-3xl border border-[#1F3428] bg-[#101C15] p-6 shadow-xl">
+              <div className="flex items-center justify-between border-b border-[#1F3428] pb-4 mb-6">
                 <div>
-                  <h2 className="text-lg font-bold text-white flex items-center gap-2">
+                  <h2 className="text-lg font-bold text-[#FBF9F5] flex items-center gap-2">
                     <span>👨‍🍳</span> CHI TIẾT NẤU NƯỚNG & HƯỚNG DẪN BẾP
                   </h2>
-                  <p className="text-xs text-slate-400 mt-0.5">
+                  <p className="text-xs text-[#9AB3A4] mt-0.5">
                     Mỗi món được gia giảm gia vị, thêm bớt nguyên liệu theo đúng khẩu vị khách yêu cầu
                   </p>
                 </div>
-                <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-orange-950 text-orange-400 border border-orange-900">
+                <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#162D20] text-[#D4F06D] border border-[#2C563E]">
                   {order.items.length} món cần làm
                 </span>
               </div>
@@ -478,54 +478,54 @@ export function StaffOrderDetailPage() {
                 {order.items.map((item, idx) => (
                   <div
                     key={idx}
-                    className="rounded-xl border border-slate-800 bg-slate-900/90 p-5 space-y-4 shadow-sm"
+                    className="rounded-2xl border border-[#1F3428] bg-[#13221A] p-5 space-y-4 shadow-sm"
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="text-base font-black text-white">{item.dish}</span>
-                          <span className="rounded bg-orange-600 px-2 py-0.5 text-xs font-bold text-white">
+                          <span className="text-base font-black text-[#FBF9F5]">{item.dish}</span>
+                          <span className="rounded-full bg-[#D4F06D] px-2.5 py-0.5 text-xs font-extrabold text-[#0B3B24]">
                             x{item.quantity}
                           </span>
                         </div>
                         {item.specialNotes && (
-                          <div className="text-xs text-amber-300 mt-1 italic flex items-center gap-1">
+                          <div className="text-xs text-[#F3EFE6] mt-1 italic flex items-center gap-1">
                             <span>📝 Ghi chú:</span> {item.specialNotes}
                           </div>
                         )}
                       </div>
                       <div className="text-right">
-                        <div className="text-sm font-extrabold text-orange-400">
+                        <div className="text-sm font-extrabold text-[#D4F06D]">
                           {item.lineTotal.toLocaleString('vi-VN')} {order.currency}
                         </div>
-                        <div className="text-[11px] text-slate-400">
+                        <div className="text-[11px] text-[#9AB3A4]">
                           ({item.finalUnitPrice.toLocaleString('vi-VN')} / món)
                         </div>
                       </div>
                     </div>
 
                     {/* Kitchen Instructions Section */}
-                    <div className="rounded-xl bg-slate-950 p-4 border border-orange-950 space-y-3">
-                      <div className="text-[11px] font-bold text-orange-400 tracking-wider uppercase flex items-center gap-1.5">
+                    <div className="rounded-2xl bg-[#0B1410] p-4 border border-[#243D2F] space-y-3">
+                      <div className="text-[11px] font-bold text-[#D4F06D] tracking-wider uppercase flex items-center gap-1.5">
                         <span>🔥</span> Chỉ dẫn chế biến cho đầu bếp:
                       </div>
 
                       {/* Taste Customizations */}
                       {item.tasteCustomizations.length > 0 && (
                         <div className="space-y-1.5">
-                          <div className="text-xs font-semibold text-slate-300">Gia giảm vị:</div>
+                          <div className="text-xs font-semibold text-[#C8D7CE]">Gia giảm vị:</div>
                           <div className="grid grid-cols-1 gap-2">
                             {item.tasteCustomizations.map((tc, tcIdx) => (
                               <div
                                 key={tcIdx}
-                                className="flex flex-col sm:flex-row sm:items-center justify-between rounded-lg bg-slate-900 px-3 py-2 text-xs border border-slate-800"
+                                className="flex flex-col sm:flex-row sm:items-center justify-between rounded-xl bg-[#13221A] px-3 py-2 text-xs border border-[#1F3428]"
                               >
                                 <div>
-                                  <span className="font-medium text-slate-200">{tc.attribute}: </span>
-                                  <span className="text-orange-300 font-bold">{tc.customerLabel || `Mức ${tc.chosenValue}`}</span>
+                                  <span className="font-medium text-[#E8F0E8]">{tc.attribute}: </span>
+                                  <span className="text-[#D4F06D] font-bold">{tc.customerLabel || `Mức ${tc.chosenValue}`}</span>
                                 </div>
                                 {tc.kitchenInstruction && (
-                                  <div className="text-amber-300 font-bold mt-1 sm:mt-0 font-mono text-[11px] bg-amber-950/80 px-2 py-0.5 rounded border border-amber-900/60">
+                                  <div className="text-[#FBF9F5] font-bold mt-1 sm:mt-0 font-mono text-[11px] bg-[#1D3527] px-2.5 py-0.5 rounded-full border border-[#2E543E]">
                                     {tc.kitchenInstruction}
                                   </div>
                                 )}
@@ -537,22 +537,22 @@ export function StaffOrderDetailPage() {
 
                       {/* Ingredient Customizations */}
                       {item.ingredientCustomizations.length > 0 && (
-                        <div className="space-y-1.5 pt-2 border-t border-slate-900">
-                          <div className="text-xs font-semibold text-slate-300">Topping & Nguyên liệu:</div>
+                        <div className="space-y-1.5 pt-2 border-t border-[#1A2D22]">
+                          <div className="text-xs font-semibold text-[#C8D7CE]">Topping & Nguyên liệu:</div>
                           <div className="grid grid-cols-1 gap-2">
                             {item.ingredientCustomizations.map((ic, icIdx) => (
                               <div
                                 key={icIdx}
-                                className="flex flex-col sm:flex-row sm:items-center justify-between rounded-lg bg-slate-900 px-3 py-2 text-xs border border-slate-800"
+                                className="flex flex-col sm:flex-row sm:items-center justify-between rounded-xl bg-[#13221A] px-3 py-2 text-xs border border-[#1F3428]"
                               >
                                 <div>
-                                  <span className="font-medium text-slate-200">{ic.ingredient}: </span>
-                                  <span className="text-orange-300 font-bold">
+                                  <span className="font-medium text-[#E8F0E8]">{ic.ingredient}: </span>
+                                  <span className="text-[#D4F06D] font-bold">
                                     {ic.action === 'REMOVED' ? 'Bỏ bớt (0)' : `${ic.selectedQuantity} ${ic.unit}`}
                                   </span>
                                 </div>
                                 {ic.kitchenInstruction && (
-                                  <div className="text-emerald-300 font-bold mt-1 sm:mt-0 font-mono text-[11px] bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-900/60">
+                                  <div className="text-[#D4F06D] font-bold mt-1 sm:mt-0 font-mono text-[11px] bg-[#162D20] px-2.5 py-0.5 rounded-full border border-[#2C563E]">
                                     {ic.kitchenInstruction}
                                   </div>
                                 )}
@@ -564,20 +564,20 @@ export function StaffOrderDetailPage() {
 
                       {/* Substitutions */}
                       {item.substitutions.length > 0 && (
-                        <div className="space-y-1.5 pt-2 border-t border-slate-900">
-                          <div className="text-xs font-semibold text-slate-300">Thay thế nguyên liệu:</div>
+                        <div className="space-y-1.5 pt-2 border-t border-[#1A2D22]">
+                          <div className="text-xs font-semibold text-[#C8D7CE]">Thay thế nguyên liệu:</div>
                           <div className="grid grid-cols-1 gap-2">
                             {item.substitutions.map((sub, sIdx) => (
                               <div
                                 key={sIdx}
-                                className="flex flex-col sm:flex-row sm:items-center justify-between rounded-lg bg-slate-900 px-3 py-2 text-xs border border-slate-800"
+                                className="flex flex-col sm:flex-row sm:items-center justify-between rounded-xl bg-[#13221A] px-3 py-2 text-xs border border-[#1F3428]"
                               >
                                 <div>
-                                  <span className="text-slate-400 line-through mr-1">{sub.original}</span>
-                                  <span className="text-emerald-400 font-bold">➔ {sub.substitute}</span>
+                                  <span className="text-[#8DA597] line-through mr-1">{sub.original}</span>
+                                  <span className="text-[#D4F06D] font-bold">➔ {sub.substitute}</span>
                                 </div>
                                 {sub.kitchenInstruction && (
-                                  <div className="text-emerald-300 font-bold mt-1 sm:mt-0 font-mono text-[11px] bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-900/60">
+                                  <div className="text-[#D4F06D] font-bold mt-1 sm:mt-0 font-mono text-[11px] bg-[#162D20] px-2.5 py-0.5 rounded-full border border-[#2C563E]">
                                     {sub.kitchenInstruction}
                                   </div>
                                 )}
@@ -593,23 +593,23 @@ export function StaffOrderDetailPage() {
             </div>
 
             {/* Status History Timeline */}
-            <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-6 shadow-xl">
-              <h2 className="text-base font-bold text-white mb-4 flex items-center gap-2">
+            <div className="rounded-3xl border border-[#1F3428] bg-[#101C15] p-6 shadow-xl">
+              <h2 className="text-base font-bold text-[#FBF9F5] mb-4 flex items-center gap-2">
                 <span>⏱️</span> Lịch sử tiến độ đơn hàng
               </h2>
               <div className="space-y-3">
                 {order.statusHistory.map((h, i) => (
-                  <div key={i} className="flex items-start gap-3 text-xs border-l-2 border-orange-600 pl-3 py-1">
+                  <div key={i} className="flex items-start gap-3 text-xs border-l-2 border-[#D4F06D] pl-3 py-1">
                     <div>
-                      <div className="font-bold text-slate-200">
+                      <div className="font-bold text-[#E8F0E8]">
                         {h.fromStatus ? `${h.fromStatus} ➔ ` : ''}
-                        <span className="text-orange-400">{h.toStatus}</span>
-                        <span className="ml-2 text-[10px] text-slate-400 font-normal">
+                        <span className="text-[#D4F06D]">{h.toStatus}</span>
+                        <span className="ml-2 text-[10px] text-[#9AB3A4] font-normal">
                           bởi [{h.actor}]
                         </span>
                       </div>
-                      {h.reason && <p className="text-slate-400 mt-0.5">{h.reason}</p>}
-                      <p className="text-[10px] text-slate-500 mt-1">
+                      {h.reason && <p className="text-[#9AB3A4] mt-0.5">{h.reason}</p>}
+                      <p className="text-[10px] text-[#7D9587] mt-1">
                         {new Date(h.createdAt).toLocaleString('vi-VN')}
                       </p>
                     </div>
@@ -622,29 +622,29 @@ export function StaffOrderDetailPage() {
           {/* Side Column: Customer & Delivery Info (1 Col) */}
           <div className="space-y-6">
             {/* Customer Box */}
-            <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-6 shadow-xl space-y-4">
-              <h2 className="text-base font-bold text-white border-b border-slate-800 pb-3 flex items-center gap-2">
+            <div className="rounded-3xl border border-[#1F3428] bg-[#101C15] p-6 shadow-xl space-y-4">
+              <h2 className="text-base font-bold text-[#FBF9F5] border-b border-[#1F3428] pb-3 flex items-center gap-2">
                 <span>👤</span> Thông tin khách hàng
               </h2>
               <div className="space-y-3 text-xs">
                 <div>
-                  <div className="text-slate-400">Họ và tên:</div>
-                  <div className="font-bold text-white text-sm mt-0.5">{order.customerName}</div>
+                  <div className="text-[#9AB3A4]">Họ và tên:</div>
+                  <div className="font-bold text-[#FBF9F5] text-sm mt-0.5">{order.customerName}</div>
                 </div>
                 {order.customerPhone && (
                   <div>
-                    <div className="text-slate-400">Số điện thoại liên hệ:</div>
+                    <div className="text-[#9AB3A4]">Số điện thoại liên hệ:</div>
                     <div className="flex items-center justify-between gap-2 mt-0.5">
-                      <span className="font-bold text-orange-400 font-mono text-sm">
+                      <span className="font-bold text-[#D4F06D] font-mono text-sm">
                         📞 {order.customerDialCode ? `${order.customerDialCode} ` : ''}{order.customerPhone}
                       </span>
                       {order.preferredContactChannel && (
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                        <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
                           order.preferredContactChannel === 'WHATSAPP'
-                            ? 'bg-emerald-950 text-emerald-400 border border-emerald-900'
+                            ? 'bg-[#162D20] text-[#D4F06D] border border-[#2C563E]'
                             : order.preferredContactChannel === 'ZALO'
-                            ? 'bg-blue-950 text-blue-400 border border-blue-900'
-                            : 'bg-slate-800 text-slate-300 border border-slate-700'
+                            ? 'bg-[#142736] text-[#93C5FD] border border-[#234561]'
+                            : 'bg-[#13221A] text-[#C8D7CE] border border-[#243D2F]'
                         }`}>
                           {order.preferredContactChannel === 'WHATSAPP' ? '💬 WhatsApp' : order.preferredContactChannel === 'ZALO' ? '💬 Zalo' : '📞 Cuộc gọi'}
                         </span>
@@ -660,7 +660,7 @@ export function StaffOrderDetailPage() {
                         }
                         target="_blank"
                         rel="noreferrer"
-                        className="mt-2.5 flex items-center justify-center gap-1.5 w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 py-2.5 text-xs font-bold text-white shadow-md transition"
+                        className="mt-2.5 flex items-center justify-center gap-1.5 w-full rounded-full bg-[#D4F06D] hover:bg-[#C6E558] py-2.5 text-xs font-extrabold text-[#0B3B24] shadow-sm transition"
                       >
                         <span>💬</span> Mở chat WhatsApp với khách →
                       </a>
@@ -669,34 +669,34 @@ export function StaffOrderDetailPage() {
                 )}
                 {order.customerEmail && (
                   <div>
-                    <div className="text-slate-400">Email:</div>
-                    <div className="text-slate-300 mt-0.5">{order.customerEmail}</div>
+                    <div className="text-[#9AB3A4]">Email:</div>
+                    <div className="text-[#E8F0E8] mt-0.5">{order.customerEmail}</div>
                   </div>
                 )}
                 <div>
-                  <div className="text-slate-400">Hình thức nhận hàng:</div>
-                  <div className="font-bold text-white mt-0.5">
+                  <div className="text-[#9AB3A4]">Hình thức nhận hàng:</div>
+                  <div className="font-bold text-[#FBF9F5] mt-0.5">
                     {order.fulfillmentType === 'DELIVERY' ? '🛵 Giao hàng tận nơi' : '🛍️ Nhận tại nhà hàng'}
                   </div>
                 </div>
 
                 {/* Hotel & Room Structured Drop-off Info */}
                 {(order.hotelOrBuildingName || order.roomOrFloorNumber) && (
-                  <div className="rounded-xl bg-slate-900 p-3 border border-orange-950/80 space-y-1">
-                    <div className="text-[11px] font-bold text-orange-400 flex items-center gap-1">
+                  <div className="rounded-2xl bg-[#13221A] p-3.5 border border-[#243D2F] space-y-1">
+                    <div className="text-[11px] font-bold text-[#D4F06D] flex items-center gap-1">
                       <span>🏨</span> ĐỊA ĐIỂM LƯU TRÚ CỦA KHÁCH:
                     </div>
                     {order.hotelOrBuildingName && (
-                      <div className="text-white font-semibold text-xs">
-                        Tên Khách sạn / Tòa nhà: <strong className="text-orange-300">{order.hotelOrBuildingName}</strong>
+                      <div className="text-[#FBF9F5] font-semibold text-xs">
+                        Tên Khách sạn / Tòa nhà: <strong className="text-[#D4F06D]">{order.hotelOrBuildingName}</strong>
                       </div>
                     )}
                     {order.roomOrFloorNumber && (
-                      <div className="text-slate-300 text-[11px]">
-                        Phòng / Tầng: <strong className="text-emerald-400">{order.roomOrFloorNumber}</strong>
+                      <div className="text-[#E8F0E8] text-[11px]">
+                        Phòng / Tầng: <strong className="text-[#D4F06D]">{order.roomOrFloorNumber}</strong>
                       </div>
                     )}
-                    <p className="text-[10px] text-slate-500 mt-1 italic">
+                    <p className="text-[10px] text-[#8DA597] mt-1 italic">
                       💡 Được phép gửi tại quầy lễ tân nếu gọi điện khách không bắt máy.
                     </p>
                   </div>
@@ -704,16 +704,16 @@ export function StaffOrderDetailPage() {
 
                 {order.deliveryAddress && (
                   <div>
-                    <div className="text-slate-400">Địa chỉ giao:</div>
-                    <div className="text-slate-200 mt-0.5 font-medium leading-relaxed bg-slate-900 p-2.5 rounded-lg border border-slate-800">
+                    <div className="text-[#9AB3A4]">Địa chỉ giao:</div>
+                    <div className="text-[#E8F0E8] mt-0.5 font-medium leading-relaxed bg-[#13221A] p-2.5 rounded-xl border border-[#1F3428]">
                       📍 {order.deliveryAddress}
                     </div>
                   </div>
                 )}
                 {order.customerNotes && (
                   <div>
-                    <div className="text-slate-400">Ghi chú từ khách:</div>
-                    <div className="text-amber-200 mt-0.5 italic bg-amber-950/40 p-2.5 rounded-lg border border-amber-900/60">
+                    <div className="text-[#9AB3A4]">Ghi chú từ khách:</div>
+                    <div className="text-[#F3EFE6] mt-0.5 italic bg-[#182B20] p-2.5 rounded-xl border border-[#2A4736]">
                       "{order.customerNotes}"
                     </div>
                   </div>
@@ -722,27 +722,27 @@ export function StaffOrderDetailPage() {
             </div>
 
             {/* Financial Summary Box */}
-            <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-6 shadow-xl space-y-3 text-xs">
-              <h2 className="text-base font-bold text-white border-b border-slate-800 pb-3 flex items-center gap-2">
+            <div className="rounded-3xl border border-[#1F3428] bg-[#101C15] p-6 shadow-xl space-y-3 text-xs">
+              <h2 className="text-base font-bold text-[#FBF9F5] border-b border-[#1F3428] pb-3 flex items-center gap-2">
                 <span>💳</span> Tổng thanh toán
               </h2>
-              <div className="flex justify-between text-slate-300">
+              <div className="flex justify-between text-[#C8D7CE]">
                 <span>Tiền món:</span>
                 <span>{order.subtotal.toLocaleString('vi-VN')} {order.currency}</span>
               </div>
-              <div className="flex justify-between text-slate-300">
+              <div className="flex justify-between text-[#C8D7CE]">
                 <span>Phí giao hàng:</span>
                 <span>{order.deliveryFee.toLocaleString('vi-VN')} {order.currency}</span>
               </div>
-              <div className="flex justify-between border-t border-slate-800 pt-3 text-sm font-black text-white">
+              <div className="flex justify-between border-t border-[#1F3428] pt-3 text-sm font-black text-[#FBF9F5]">
                 <span>Tổng cộng:</span>
-                <span className="text-orange-400">{order.total.toLocaleString('vi-VN')} {order.currency}</span>
+                <span className="text-[#D4F06D]">{order.total.toLocaleString('vi-VN')} {order.currency}</span>
               </div>
               <div className="pt-2">
-                <span className={`inline-block px-2.5 py-1 rounded text-[11px] font-bold ${
+                <span className={`inline-block px-3 py-1 rounded-full text-[11px] font-bold ${
                   order.paymentStatus === 'PAID'
-                    ? 'bg-emerald-950 text-emerald-400 border border-emerald-900'
-                    : 'bg-amber-950 text-amber-400 border border-amber-900'
+                    ? 'bg-[#162D20] text-[#D4F06D] border border-[#2C563E]'
+                    : 'bg-[#261B12] text-[#F3EFE6] border border-[#C84B24]/40'
                 }`}>
                   Trạng thái: {order.paymentStatus === 'PAID' ? 'Đã thanh toán' : 'Chưa thanh toán (COD)'}
                 </span>
@@ -754,16 +754,16 @@ export function StaffOrderDetailPage() {
 
       {/* Cancellation Modal */}
       {cancelModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4">
-          <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-950 p-6 shadow-2xl">
-            <h3 className="text-lg font-bold text-red-400 flex items-center gap-2">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+          <div className="w-full max-w-md rounded-3xl border border-[#243D2F] bg-[#101C15] p-6 shadow-2xl">
+            <h3 className="font-serif-editorial text-xl font-medium text-[#FBF9F5] flex items-center gap-2">
               <span>⚠️</span> Xác nhận hủy đơn hàng
             </h3>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-xs text-[#9AB3A4] mt-1">
               Vui lòng nhập lý do hủy đơn để thông báo cho khách hàng và lưu lại biên bản.
             </p>
             <div className="mt-4">
-              <label className="block text-xs font-semibold text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-[#E8F0E8] mb-1">
                 Lý do hủy đơn:
               </label>
               <textarea
@@ -771,14 +771,14 @@ export function StaffOrderDetailPage() {
                 value={cancelReason}
                 onChange={(e) => setCancelReason(e.target.value)}
                 placeholder="Ví dụ: Hết nguyên liệu bò tươi, quán quá tải giờ cao điểm..."
-                className="w-full rounded-xl border border-slate-800 bg-slate-900 p-3 text-xs text-white focus:border-red-500 focus:outline-hidden"
+                className="w-full rounded-2xl border border-[#243D2F] bg-[#0B1410] p-3 text-xs text-[#FBF9F5] focus:border-[#D4F06D] focus:outline-hidden"
               />
             </div>
             <div className="mt-6 flex justify-end gap-3">
               <button
                 type="button"
                 onClick={() => setCancelModalOpen(false)}
-                className="rounded-lg bg-slate-800 px-4 py-2 text-xs font-bold text-slate-300 hover:bg-slate-700"
+                className="rounded-full bg-[#13221A] border border-[#243D2F] px-4 py-2 text-xs font-bold text-[#E8F0E8] hover:bg-[#1B2F24] cursor-pointer"
               >
                 Đóng
               </button>
@@ -786,7 +786,7 @@ export function StaffOrderDetailPage() {
                 type="button"
                 disabled={!cancelReason.trim()}
                 onClick={() => handleUpdateStatus('CANCELLED', cancelReason)}
-                className="rounded-lg bg-red-600 px-4 py-2 text-xs font-bold text-white hover:bg-red-500 disabled:opacity-50"
+                className="rounded-full bg-[#C84B24] px-4 py-2 text-xs font-bold text-[#FBF9F5] hover:bg-[#AD3E1B] disabled:opacity-50 cursor-pointer"
               >
                 Xác nhận hủy
               </button>
