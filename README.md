@@ -1,97 +1,97 @@
 # 🍲 Vietnamese Food - To Taste (VFT)
 
-> **Authentic Vietnamese Cuisine, Tailored to International Tourist Palates & Powered by Gemini AI.**
-> A modern, production-grade full-stack monorepo featuring real-time kitchen orchestration (KDS), interactive taste customizers, 6-axis taste radar analytics, and AI cultural intelligence.
+> **Authentic Vietnamese Cuisine, Tailored to International Tourist Palates & Powered by Gemini AI.**  
+> A full-stack TypeScript monorepo featuring a Sweetgreen-inspired editorial storefront, 6-axis interactive taste customization, real-time Kitchen Display System (SSE), 6-axis Taste Radar analytics, and Gemini AI with 2-layer safety guardrails.
+
+[![CI](https://github.com/Tunathenub/vietnamese-food-to-taste/actions/workflows/ci.yml/badge.svg)](https://github.com/Tunathenub/vietnamese-food-to-taste/actions/workflows/ci.yml)
+![React 19](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178c6?logo=typescript&logoColor=white)
+![Express 5](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-PostgreSQL_15-2d3748?logo=prisma&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06b6d4?logo=tailwindcss&logoColor=white)
+
+> 🚀 **Live Demo Setup:** Ready for zero-cost cloud deployment on **Vercel** (Frontend) + **Render** (Backend + PostgreSQL) via [`render.yaml`](render.yaml) and [`packages/web/vercel.json`](packages/web/vercel.json). Follow [`docs/deployment.md`](docs/deployment.md) to publish your live link here.
 
 ---
 
-## 🌟 Highlights & Key Innovations
+## 📸 Interface Preview
 
-### 1. 🌍 Tourist-First Experience & Multi-Language (i18n)
-- **Multi-language support**: Instant switching between **Vietnamese**, **English**, **Korean (한국어)**, and **Japanese (日本語)** with persistent state.
-- **Dynamic tourist currency conversion**: Shows authentic **VND** alongside real-time estimates in **USD ($)**, **KRW (원)**, and **JPY (円)**.
-- **Hotel & Resort Delivery Checkout**:
-  - Auto-fills international dial codes based on tourist nationality.
-  - One-click WhatsApp / Zalo communication channels for staff (no roaming or number saving required).
-  - Hotel-specific delivery notes (room number, front desk drop-off permission for data-only eSIMs).
-
-### 2. 🎛️ 6-Axis Taste Customization Engine
-- Dish taste fine-tuning across 6 core dimensions:
-  - `spice_level` (Độ cay: 0 - 5)
-  - `sweetness` (Độ ngọt: 0 - 5)
-  - `sourness` (Độ chua: 0 - 5)
-  - `fish_sauce_intensity` (Độ đậm nước mắm: 0 - 5)
-  - `herb_intensity` (Rau thơm: 0 - 5)
-  - `oil_richness` (Độ béo ngậy: 0 - 5)
-- Ingredient omission controls (e.g., cilantro/ngò gai, fresh chili, scallions) and dietary substitutions (e.g., grilled pork -> lemongrass tofu).
-
-### 3. ⚡ Real-Time Kitchen Display System (KDS) & Order Stepper
-- **Server-Sent Events (SSE)** via high-performance event broker:
-  - `/api/events/orders`: Live kitchen feed for restaurant staff.
-  - `/api/events/orders/:orderNumber`: Live tracking stream for tourists.
-- **Web Audio API**: Real-time dual-tone notification chime (C6/G6 bell) when orders arrive in the kitchen.
-- Smooth animated status transitions (`PENDING` -> `CONFIRMED` -> `PREPARING` -> `READY` -> `COMPLETED`).
-
-### 4. 📊 Taste Analytics Intelligence Dashboard (`/staff/analytics`)
-- **Interactive SVG Taste Radar Chart**: Compares authentic Vietnamese baseline vectors with international tourist profiles (US/Europe, Korea, Japan, China, etc.).
-- **Demographic KPIs**: Customization rates, top altered dimensions, herb omission rankings.
-- **1-Click CSV Export**: Comprehensive data export for external BI analysis.
-
-### 5. 🤖 3 Standout AI Features (Google Gemini 2.5 Flash + Zero-Failure Engine)
-- **✨ AI Cultural Dish Storyteller & Dining Etiquette** (`/dishes/:dishSlug`):
-  - Dynamic cultural storytelling, historical context, step-by-step local dining etiquette (e.g., sip broth before garnishing, squeeze calamansi instead of lime).
-  - In-memory cache (<1ms response) and multilingual support.
-- **✨ AI Kitchen Operating Briefing** (`/staff/analytics`):
-  - Ingests real-time orders to generate executive summaries, palate trends, line-chef action items, and prep balance advice.
-- **✨ AI Taste Concierge Widget** (Global floating assistant & modal):
-  - Natural language cravings parser (e.g., *"Thèm cay nồng Tứ Xuyên không ngò gai"*, *"Keto high-protein beef pho"*).
-  - Voice input support (Web Speech API) & suggestion chips.
-  - **1-Click Cart Addition**: Converts conversational requests directly into a tailored cart item retaining custom taste values.
-- **Zero-Failure Architecture**: Graceful fallback ensures 100% uptime with rich structured JSON even during offline mode or key absence.
+| Storefront & Country Taste Profiles | 6-Axis Interactive Taste Customizer |
+| :---: | :---: |
+| ![Storefront Home](docs/screenshots/home.png) | ![Dish Detail Customizer](docs/screenshots/dish-detail.png) |
+| **AI Taste Concierge (2-Layer Guardrails)** | **Staff Taste Radar & Kitchen Intelligence** |
+| ![AI Taste Concierge Modal](docs/screenshots/ai-concierge.png) | ![Staff Taste Analytics](docs/screenshots/staff-analytics.png) |
 
 ---
 
-## 🏗️ Architecture & Monorepo Structure
+## 🌟 Highlights & Key Engineering Pillars
+
+### 1. 🌍 Tourist-First Experience & 5-Language i18n
+- **5 Languages**: Instant switching across **Vietnamese (`vi`)**, **English (`en`)**, **Korean (`ko`)**, **Japanese (`ja`)**, and **Chinese (`zh`)** with persistent state.
+- **Real-Time Multi-Currency**: Displays authentic **VND** alongside converted estimates in **USD ($)**, **KRW (원)**, and **JPY (円)**.
+- **8 Curated Vietnamese Dishes & 5 Country Profiles**: Full dataset (`pho-bo`, `bun-bo-hue`, `bun-cha`, `banh-mi`, `com-tam`, `goi-cuon`, `banh-xeo`, `pho-chay`) with dietary/allergen tags and 5 preset profiles (`AUTHENTIC_VN`, `KR_INSPIRED`, `WESTERN_MILD`, `JP_DELICATE`, `FR_BALANCED`).
+- **Hotel Delivery & Cross-Border Dispatch**: Auto-fills international dial codes, structures hotel/room drop-off notes for eSIM travelers, and generates direct **WhatsApp (`wa.me/<phone>`)** and **Zalo** links for staff.
+- **Frictionless Sandbox Checkout**: Includes a **Sandbox VietQR (`MOCK_PAYMENT`)** flow so reviewers and recruiters can test the entire checkout-to-kitchen lifecycle without real card credentials.
+
+### 2. 🎛️ 6-Axis Taste Customization & Slide-Over Bag
+- Fine-tunes every dish across 6 dimensions (`0–5`): `spice_level`, `sweetness`, `sourness`, `fish_sauce_intensity`, `herb_intensity`, and `oil_richness`.
+- Supports ingredient omissions (e.g., no cilantro/scallions/chili), dietary substitutions (e.g., lemongrass tofu), and a persistent slide-over `CartDrawer`.
+
+### 3. 🤖 Gemini AI Suite (`gemini-3.6-flash` + 2-Layer Guardrails + Zero-Failure Fallback)
+- **AI Taste Concierge** (Global floating widget):
+  - Parses natural-language cravings (including Web Speech voice input) into dish recommendations + custom taste parameters + **1-click cart insertion**.
+  - **2-Layer Safety Guardrails**: Layer 1 deterministic validation (`2–300` chars, anti-spam, multilingual prompt-injection patterns, culinary domain allowlist across Latin & CJK scripts, explicit off-topic rejection) + Layer 2 LLM untrusted-input isolation & strict JSON schema refusal.
+  - **8-Second Timeout + Smart Fallback**: Guarantees 100% uptime even when offline or when `GEMINI_API_KEY` is absent.
+- **AI Cultural Dish Storyteller** (`/dishes/:dishSlug`): Generates origin history, numbered local eating etiquette, and insider tips across all 5 languages, with `forceRefresh` creative angle rotation and in-memory caching.
+- **AI Kitchen Operating Briefing** (`/staff/analytics`): Summarizes active order volume, tourist palate shifts, and chef prep directives.
+
+### 4. ⚡ Real-Time Kitchen Display System (SSE) & RBAC Security
+- **Server-Sent Events (SSE)**: Live `/api/events/orders` kitchen board stream + `/api/events/orders/:orderNumber` customer tracker, paired with Web Audio dual-tone bell alerts (`C6/G6`).
+- **Taste Radar Intelligence**: 6-axis SVG radar chart comparing authentic Vietnamese baseline vs. international tourist orders, ingredient aversion rankings, and 1-click CSV export.
+- **Backend RBAC & Hardening**: Protects `/api/staff/*`, `/api/analytics/*`, `/api/events/orders`, and `/api/ai/kitchen-briefing` via `JWT` + HTTP-only `vft_session` cookies, enforces `CUSTOMER`-only public registration, and hashes guest order lookup phones with HMAC.
+
+---
+
+## 🏗️ Monorepo Structure
 
 ```text
+├── .github/workflows/
+│   └── ci.yml                 # GitHub Actions CI (Postgres 15 + build + lint + 60-check verify)
 ├── packages/
-│   ├── api/                   # Backend REST API + SSE + AI Engine (Node.js, Express, Prisma, TypeScript)
-│   │   ├── prisma/            # PostgreSQL schema, migrations & idempotent seed (dishes, profiles, users, orders)
-│   │   ├── src/lib/           # Prisma client & zero-dep .env auto-loader
-│   │   ├── src/middleware/    # RBAC auth guard (requireAuth/requireRole), Zod validation & error handler
-│   │   ├── src/routes/        # REST routes (/auth, /ai, /analytics, /events, /orders, /dishes, /staff, /taste-profiles)
-│   │   └── src/services/      # Business logic (ai-service, order-events, taste-analytics, demo-orders)
-│   ├── web/                   # Frontend SPA (React 19, Vite, Tailwind CSS, Zustand)
-│   │   ├── src/components/    # Reusable UI (AITasteConcierge, CulturalStory, KitchenBriefing, RadarChart)
-│   │   ├── src/pages/         # Pages (Menu, DishDetail, Cart, Checkout, OrderDetail, Staff, Analytics)
-│   │   └── src/i18n/          # Multilingual dictionary (VI, EN, KO, JA)
-│   └── shared/                # Shared Zod validation schemas & TypeScript types
-├── scripts/                   # Development, startup & verification automation
-│   └── verify-all.ts          # Comprehensive automated test suite (60 checks)
-└── docs/                      # Complete specifications and architectural contracts
+│   ├── api/                   # Express 5 REST API + SSE + Prisma + Gemini AI service
+│   │   ├── prisma/            # PostgreSQL schema, migrations & idempotent seed
+│   │   ├── src/middleware/    # RBAC (requireAuth / requireRole), Zod validation, error handler
+│   │   ├── src/routes/        # /auth, /ai, /analytics, /events, /orders, /dishes, /staff, /taste-profiles
+│   │   └── src/services/      # ai-service, order-events, taste-analytics, demo-orders
+│   ├── web/                   # React 19 + Vite + Tailwind CSS v4 + Zustand SPA
+│   │   ├── src/components/    # CartDrawer, AITasteConciergeModal, CulturalStorySection, KitchenBriefingCard
+│   │   ├── src/pages/         # Customer storefront + Staff KDS & Analytics portal
+│   │   └── src/i18n/          # 5-language dictionaries (vi, en, ko, ja, zh) & currency helpers
+│   └── shared/                # Shared Zod schemas & TypeScript contracts
+├── scripts/                   # Automated verification & AI test scripts
+├── docs/                      # Architecture, API contracts, deployment guide & screenshots
+├── render.yaml                # Render Blueprint (API + PostgreSQL 15)
+└── docker-compose.yml         # Local PostgreSQL 15 container
 ```
 
 ---
 
-## 🚀 Quick Start
+## 🚀 Quick Start (Local Development)
 
 ### Prerequisites
-- Node.js >= 20.x
-- pnpm >= 8.x
-- Docker Desktop (optional — runs PostgreSQL 15; if offline, the API automatically uses in-memory/file fallbacks)
+- Node.js `>= 20`
+- pnpm `>= 10` (repo uses `pnpm@12.9.1`)
+- Docker Desktop *(optional — runs PostgreSQL 15; when offline, the API automatically uses resilient fallback stores)*
 
-### 1. Installation
+### 1. Install Dependencies
 ```bash
-# Clone the repository
-git clone https://github.com/tonynguyen1105/vietnamese-food-to-taste.git
+git clone https://github.com/Tunathenub/vietnamese-food-to-taste.git
 cd vietnamese-food-to-taste
-
-# Install dependencies across all packages
 pnpm install
 ```
 
-### 2. Environment Setup & PostgreSQL (Optional DB-First Mode)
-Configure `packages/api/.env` (auto-loaded on startup via `src/lib/env.ts`):
+### 2. Environment & PostgreSQL Setup
+Copy `.env.example` to `packages/api/.env` (auto-loaded by `src/lib/env.ts`):
 ```env
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/vft_dev
 PORT=3000
@@ -101,9 +101,8 @@ JWT_SECRET=replace-with-strong-random-hex
 PHONE_SECRET=replace-with-strong-random-hex
 GEMINI_API_KEY=your_gemini_api_key_here
 ```
-*(Note: `JWT_SECRET` and `PHONE_SECRET` are required in `NODE_ENV=production`. If `GEMINI_API_KEY` is omitted, the AI suite degrades gracefully to Smart Fallback mode. If PostgreSQL is offline, dishes, profiles, auth, orders, and analytics automatically fall back to resilient local stores.)*
 
-To run with live PostgreSQL:
+Start PostgreSQL, apply migrations, and seed sample data:
 ```bash
 docker compose up -d
 pnpm --filter @vft/api exec prisma migrate deploy
@@ -112,49 +111,54 @@ pnpm db:seed
 
 ### 3. Run Development Servers
 ```bash
-# Run both API (port 3000) and Web (port 5173) concurrently
-pnpm dev
+pnpm dev:all
 ```
-- Customer Web App: [http://localhost:5173](http://localhost:5173)
-- Kitchen Portal & KDS: [http://localhost:5173/staff/orders](http://localhost:5173/staff/orders) *(requires `STAFF` / `ADMIN` login)*
-- Taste Analytics Dashboard: [http://localhost:5173/staff/analytics](http://localhost:5173/staff/analytics) *(requires `STAFF` / `ADMIN` login)*
-- Backend API Health: [http://localhost:3000/api/health](http://localhost:3000/api/health)
+- **Customer Web App**: `http://localhost:5173`
+- **Staff KDS Portal**: `http://localhost:5173/staff/orders`
+- **Taste Analytics**: `http://localhost:5173/staff/analytics`
+- **API Health**: `http://localhost:3000/api/health`
 
-### 4. Demo Accounts (Password: `password123`)
-- **Customer (1-Click Quick Login):** `customer@demo.com` (also `demo@vietnamesefood.com`, `tourist@example.com`, `user@example.com`)
-- **Kitchen Staff (1-Click Quick Login):** `staff@demo.com` (also `staff@vietnamesefood.com`)
+### 4. 1-Click Demo Accounts (Password: `password123`)
+- **Customer**: `customer@demo.com` (also `demo@vietnamesefood.com`, `tourist@example.com`, `user@example.com`)
+- **Staff / Kitchen**: `staff@demo.com` (also `staff@vietnamesefood.com`)
 
 ---
 
-## 🧪 Automated Verification Suite
+## 🧪 Testing & Verification
 
-Run the full end-to-end verification script:
 ```bash
-pnpm run verify
+# Build & lint all packages
+pnpm -r build
+pnpm -r lint
+
+# Run AI Concierge & 2-layer guardrail tests
+pnpm --filter @vft/api exec tsx ../../scripts/test-concierge.ts
+
+# Run Cultural Storyteller & i18n tests
+pnpm --filter @vft/api exec tsx ../../scripts/test-cultural-story.ts
+
+# Run full 60-check integration suite
+pnpm verify
 ```
-Verifies **60/60 automated checks (100% PASS)** covering:
-- Route resolution & 404 fallbacks
-- Frontend & Backend RBAC authorization (`401` unauthenticated, `403` `CUSTOMER` role, public signup `CUSTOMER`-only hardening)
-- Synced demo quick-login JWT & `vft_session` HTTP-only cookie issuance
-- i18n translations & multi-currency math
-- Real-time SSE broker broadcasting & customer filtering
-- Web Audio API notification execution
-- Taste Analytics Radar Chart & authenticated CSV report generation
-- Gemini AI endpoints (`/api/ai/concierge`, `/api/ai/dish-story`, `/api/ai/kitchen-briefing`)
-- AI Concierge 1-click customized cart insertion
-- Offline resilience & graceful degradation
+
+---
+
+## ☁️ Live Demo Deployment
+
+See [`docs/deployment.md`](docs/deployment.md) for step-by-step instructions to deploy the frontend on **Vercel** and backend + PostgreSQL on **Render** using [`render.yaml`](render.yaml) and [`packages/web/vercel.json`](packages/web/vercel.json).
 
 ---
 
 ## 📚 Documentation Index
 
+- [Deployment Guide (Vercel + Render)](docs/deployment.md)
 - [Architecture & Order Model](docs/architecture/order-model.md)
 - [API Contract & Specifications](docs/api/api-contract.md)
 - [Data Model & Entities](docs/data-model.md)
 - [Product User Flows](docs/product/user-flows.md)
-- [Sitemap](docs/product/sitemap.md)
+- [Roadmap](docs/roadmap.md)
 
 ---
 
 ## 📄 License
-MIT © 2026 Vietnamese Food - To Taste Team.
+MIT © 2026 Vietnamese Food - To Taste.
