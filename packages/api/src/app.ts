@@ -13,9 +13,16 @@ import { staffRoutes } from './routes/staff.js';
 import { eventsRoutes } from './routes/events.js';
 import { analyticsRoutes } from './routes/analytics.js';
 import { aiRoutes } from './routes/ai.js';
-import { authRouter, JWT_SECRET, SESSION_COOKIE_NAME, SESSION_MAX_AGE } from './routes/auth.js';
+import {
+  authRouter,
+  clearCookieOptions,
+  cookieOptions,
+  JWT_SECRET,
+  SESSION_COOKIE_NAME,
+} from './routes/auth.js';
 
 const app: Express = express();
+app.set('trust proxy', 1);
 
 // ── Global BigInt Serialization for Prisma ──
 (BigInt.prototype as any).toJSON = function () {
@@ -25,8 +32,12 @@ const app: Express = express();
 // ── Global Middleware ──
 app.use(helmet());
 const corsOrigins = process.env.CORS_ORIGIN
-  ? process.env.CORS_ORIGIN.split(',').map((o) => o.trim())
+  ? process.env.CORS_ORIGIN.split(',')
+      .map((o) => o.trim().replace(/\/+$/, ''))
+      .filter(Boolean)
   : ['http://localhost:5173'];
+const primaryFrontendUrl =
+  process.env.FRONTEND_URL?.trim().replace(/\/+$/, '') || corsOrigins[0] || 'http://localhost:5173';
 
 app.use(
   cors({
@@ -51,20 +62,11 @@ app.use((req, res, next) => {
       (req as any).user = decoded;
       // Slide the 20-minute window on every active request if cookie was set
       if (req.cookies?.[SESSION_COOKIE_NAME]) {
-        res.cookie(SESSION_COOKIE_NAME, token, {
-          httpOnly: true,
-          secure: process.env.NODE_ENV === 'production',
-          sameSite: 'lax',
-          maxAge: SESSION_MAX_AGE,
-        });
+        res.cookie(SESSION_COOKIE_NAME, token, cookieOptions);
       }
     } catch {
       if (req.cookies?.[SESSION_COOKIE_NAME]) {
-        res.clearCookie(SESSION_COOKIE_NAME, {
-          httpOnly: true,
-          secure: process.env.NODE_ENV === 'production',
-          sameSite: 'lax',
-        });
+        res.clearCookie(SESSION_COOKIE_NAME, clearCookieOptions);
       }
     }
   }
@@ -111,7 +113,7 @@ app.get('/', (_req, res) => {
             <li><a href="/api/taste-profiles" target="_blank">🌶️ /api/taste-profiles (Khẩu vị quốc gia)</a></li>
           </ul>
         </div>
-        <a href="http://localhost:5173" class="frontend-btn" target="_blank">Mở Giao diện Web (Frontend) →</a>
+        <a href="${primaryFrontendUrl}" class="frontend-btn" target="_blank">Mở Giao diện Web (Frontend) →</a>
       </div>
     </body>
     </html>

@@ -18,11 +18,19 @@ export const JWT_SECRET = envJwtSecret || 'vft-dev-jwt-secret-change-in-producti
 export const SESSION_COOKIE_NAME = 'vft_session';
 export const SESSION_MAX_AGE = 20 * 60 * 1000; // 20 minutes in ms
 
+const isProduction = process.env.NODE_ENV === 'production';
+
 export const cookieOptions = {
   httpOnly: true,
-  secure: process.env.NODE_ENV === 'production',
-  sameSite: 'lax' as const,
+  secure: isProduction,
+  sameSite: (isProduction ? 'none' : 'lax') as 'none' | 'lax',
   maxAge: SESSION_MAX_AGE,
+};
+
+export const clearCookieOptions = {
+  httpOnly: true,
+  secure: isProduction,
+  sameSite: (isProduction ? 'none' : 'lax') as 'none' | 'lax',
 };
 
 // ── In-Memory Resilient Store for Offline Dev & Demo Accounts ──
@@ -582,11 +590,7 @@ router.post('/reset-password', validate(resetPasswordSchema), async (req, res, n
 
 // ── POST /api/auth/logout ──
 router.post('/logout', (_req, res) => {
-  res.clearCookie(SESSION_COOKIE_NAME, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-  });
+  res.clearCookie(SESSION_COOKIE_NAME, clearCookieOptions);
   res.json({
     data: { message: 'Đăng xuất thành công' },
     error: null,

@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: vft-api
+    runtime: node
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    buildCommand: NODE_ENV=development pnpm install --frozen-lockfile && pnpm --filter @vft/shared build && pnpm --filter @vft/api db:generate && pnpm --filter @vft/api build
+    startCommand: pnpm --filter @vft/api exec prisma migrate deploy && pnpm --filter @vft/api db:seed && pnpm --filter @vft/api start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000
+      - key: DATABASE_URL
+        fromDatabase:
+          name: vft-postgres
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PHONE_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+
+databases:
+  - name: vft-postgres
+    plan: free
+    region: singapore
+    databaseName: vft_prod
+    user: vft_user

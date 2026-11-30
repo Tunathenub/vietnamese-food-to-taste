@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    name: Build, Lint & Full Verification
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: vft_dev
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/vft_dev
+      JWT_SECRET: ci-test-jwt-secret-must-be-long-enough
+      PHONE_SECRET: ci-test-phone-secret-must-be-long-enough
+      NODE_ENV: test
+      PORT: 3000
+      CORS_ORIGIN: http://localhost:5173
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma client
+        run: pnpm --filter @vft/api db:generate
+
+      - name: Build all packages
+        run: pnpm -r build
+
+      - name: Lint all packages
+        run: pnpm -r lint
+
+      - name: Apply database migrations and seed
+        run: |
+          pnpm --filter @vft/api exec prisma migrate deploy
+          pnpm db:seed
+
+      - name: Run AI Concierge & guardrail tests
+        run: pnpm --filter @vft/api exec tsx ../../scripts/test-concierge.ts
+
+      - name: Run Cultural Storyteller & i18n tests
+        run: pnpm --filter @vft/api exec tsx ../../scripts/test-cultural-story.ts
+
+      - name: Run full verification suite (60 checks)
+        run: pnpm verify
