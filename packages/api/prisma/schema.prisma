@@ -299,6 +299,7 @@ model Order {
   // Customer snapshot
   customerName            String  @map("customer_name")
   customerEmail           String? @map("customer_email")
+  customerPhone           String? @map("customer_phone")
   customerPhoneHash       String  @map("customer_phone_hash")
   customerDialCode        String? @map("customer_dial_code")
   customerCountryCode     String? @map("customer_country_code")

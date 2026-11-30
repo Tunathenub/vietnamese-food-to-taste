@@ -638,6 +638,7 @@ orderRoutes.post('/', validate(createOrderSchema), async (req, res, next) => {
               total: BigInt(total),
               customerName: customer.name,
               customerEmail: customer.email,
+              customerPhone: customer.phone,
               customerPhoneHash: phoneLookupHmac,
               customerDialCode: customer.dialCode ?? '+84',
               customerCountryCode: customer.countryCode ?? null,

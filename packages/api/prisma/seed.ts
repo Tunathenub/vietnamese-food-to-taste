@@ -1197,6 +1197,7 @@ async function main() {
         paymentMethod: PaymentMethod.CASH_ON_DELIVERY,
         customerName: 'Kim Min-Jun',
         customerEmail: 'tourist@example.com',
+        customerPhone: '1012345678',
         customerPhoneHash: hashPhone('+821012345678'),
         customerDialCode: '+82',
         customerCountryCode: 'KR',
@@ -1284,6 +1285,7 @@ async function main() {
         paymentMethod: PaymentMethod.MOCK_PAYMENT,
         customerName: 'Alex Johnson',
         customerEmail: 'user@example.com',
+        customerPhone: '4155552671',
         customerPhoneHash: hashPhone('+14155552671'),
         customerDialCode: '+1',
         customerCountryCode: 'US',
@@ -1374,6 +1376,7 @@ async function main() {
         paymentMethod: PaymentMethod.MOCK_PAYMENT,
         customerName: 'Kenji Sato',
         customerEmail: null,
+        customerPhone: '9012345678',
         customerPhoneHash: hashPhone('+819012345678'),
         customerDialCode: '+81',
         customerCountryCode: 'JP',
@@ -1484,6 +1487,7 @@ async function main() {
         paymentMethod: PaymentMethod.CASH_ON_PICKUP,
         customerName: 'Nguyễn Văn Demo',
         customerEmail: 'demo@vietnamesefood.com',
+        customerPhone: '0912345678',
         customerPhoneHash: hashPhone('+84912345678'),
         customerDialCode: '+84',
         customerCountryCode: 'VN',
@@ -1593,7 +1597,10 @@ async function main() {
       if (existing) {
         await prisma.order.update({
           where: { id: existing.id },
-          data: { customerPhoneHash: ord.customerPhoneHash },
+          data: {
+            customerPhone: ord.customerPhone,
+            customerPhoneHash: ord.customerPhoneHash,
+          },
         });
       } else {
         await prisma.order.create({
@@ -1607,6 +1614,7 @@ async function main() {
             paymentMethod: ord.paymentMethod,
             customerName: ord.customerName,
             customerEmail: ord.customerEmail,
+            customerPhone: ord.customerPhone,
             customerPhoneHash: ord.customerPhoneHash,
             customerDialCode: ord.customerDialCode,
             customerCountryCode: ord.customerCountryCode,
