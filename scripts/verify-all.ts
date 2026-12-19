@@ -1258,9 +1258,17 @@ async function runVerification() {
   console.log(`PASSED: ${passed} / ${results.length}`);
   console.log('====================================================\n');
 
+  try {
+    const { prisma } = await import('../packages/api/src/lib/prisma.js');
+    await prisma.$disconnect();
+  } catch {
+    // ignore if DB was not initialized
+  }
+
   if (passed !== results.length) {
     process.exit(1);
   }
+  process.exit(0);
 }
 
 runVerification();
