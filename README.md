@@ -10,7 +10,7 @@
 ![Prisma](https://img.shields.io/badge/Prisma-PostgreSQL_15-2d3748?logo=prisma&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06b6d4?logo=tailwindcss&logoColor=white)
 
-> 🚀 **Live Demo Setup:** Ready for zero-cost cloud deployment on **Vercel** (Frontend) + **Render** (Backend + PostgreSQL) via [`render.yaml`](render.yaml) and [`packages/web/vercel.json`](packages/web/vercel.json). Follow [`docs/deployment.md`](docs/deployment.md) to publish your live link here.
+> 🚀 **Live Demo Setup:** Ready for zero-cost cloud deployment on **Vercel** (Frontend) + **Render** (Backend + PostgreSQL) via [`render.yaml`](render.yaml) and [`packages/web/vercel.json`](packages/web/vercel.json).
 
 ---
 
@@ -69,7 +69,7 @@
 │   │   └── src/i18n/          # 5-language dictionaries (vi, en, ko, ja, zh) & currency helpers
 │   └── shared/                # Shared Zod schemas & TypeScript contracts
 ├── scripts/                   # Automated verification & AI test scripts
-├── docs/                      # Architecture, API contracts, deployment guide & screenshots
+├── docs/                      # Architecture, API contracts, product specs & screenshots
 ├── render.yaml                # Render Blueprint (API + PostgreSQL 15)
 └── docker-compose.yml         # Local PostgreSQL 15 container
 ```
@@ -143,15 +143,8 @@ pnpm verify
 
 ---
 
-## ☁️ Live Demo Deployment
-
-See [`docs/deployment.md`](docs/deployment.md) for step-by-step instructions to deploy the frontend on **Vercel** and backend + PostgreSQL on **Render** using [`render.yaml`](render.yaml) and [`packages/web/vercel.json`](packages/web/vercel.json).
-
----
-
 ## 📚 Documentation Index
 
-- [Deployment Guide (Vercel + Render)](docs/deployment.md)
 - [Architecture & Order Model](docs/architecture/order-model.md)
 - [API Contract & Specifications](docs/api/api-contract.md)
 - [Data Model & Entities](docs/data-model.md)

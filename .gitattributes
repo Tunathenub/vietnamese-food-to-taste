@@ -1,0 +1,8 @@
+# Cho phép GitHub Linguist thống kê thêm các file cấu hình / schema vào thanh ngôn ngữ
+*.json linguist-detectable=true
+*.prisma linguist-detectable=true
+*.yml linguist-detectable=true
+*.yaml linguist-detectable=true
+
+# Bỏ qua lockfile tự sinh để không làm sai lệch tỷ lệ YAML
+pnpm-lock.yaml linguist-generated=true

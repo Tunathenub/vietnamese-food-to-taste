@@ -10,4 +10,6 @@ coverage/
 *.demo-orders-cache.json
 .vite/
 
+# Local-only personal docs
+docs/deployment.md
 
